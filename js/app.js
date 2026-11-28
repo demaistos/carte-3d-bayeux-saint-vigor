@@ -109,7 +109,7 @@ map.on('load', async () => {
   map.addLayer({
     id: 'travaux-segments',
     type: 'line', source: 'travaux',
-    filter: ['==', ['geometry-type'], 'LineString'],
+    filter: ['all', ['==', ['geometry-type'], 'LineString'], ['==', ['get', 'etendue'], 'tronçon']],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: {
       'line-color': ['match', ['get', 'circulation'],
@@ -340,8 +340,7 @@ function appliquerFiltres() {
     // les travaux "info" ne gardent que leur point, et les travaux à tronçon zoné (LineString) sont tracés
     // fidèlement par la couche travaux-segments (pas de dépassement du zonage de l'arrêté).
     const voies = [...new Set(ft
-      .filter(f => f.geometry.type !== 'LineString'
-        && (f.properties.circulation || 'partielle') !== 'info'
+      .filter(f => (f.properties.circulation || 'partielle') !== 'info'
         && (f.properties.etendue || 'voie') === 'voie')
       .flatMap(f => f.properties.voies || []))]; // match exige des libellés uniques
     const filtre = voies.length
@@ -354,9 +353,8 @@ function appliquerFiltres() {
     // fermée = rouge plein · sens unique = orange tireté · partielle = jaune · info = gris
     const circParVoie = {};
     for (const f of ft) {
-      if (f.geometry.type === 'LineString') continue; // tronçon déjà tracé par travaux-segments
       if ((f.properties.circulation || 'partielle') === 'info') continue; // info = point à l'adresse uniquement
-      if ((f.properties.etendue || 'voie') !== 'voie') continue; // chantier à une adresse = pas de rue entière
+      if ((f.properties.etendue || 'voie') !== 'voie') continue; // adresse/tronçon = pas de rue entière
       for (const v of (f.properties.voies || [])) {
         const c = f.properties.circulation || 'partielle';
         // priorité : fermée > sens_unique > partielle > info
