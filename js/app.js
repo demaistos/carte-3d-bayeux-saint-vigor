@@ -105,6 +105,20 @@ map.on('load', async () => {
     },
   });
 
+  // Tronçons zonés (géométrie LineString des travaux) : surlignage fidèle au périmètre de l'arrêté
+  map.addLayer({
+    id: 'travaux-segments',
+    type: 'line', source: 'travaux',
+    filter: ['==', ['geometry-type'], 'LineString'],
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': ['match', ['get', 'circulation'],
+        'fermee', '#d32f2f', 'sens_unique', '#ef6c00', 'partielle', '#f9a825', 'info', '#9e9e9e', '#d32f2f'],
+      'line-opacity': 0.95,
+      'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 9, 19, 16],
+    },
+  });
+
   // --- Événements : disque violet sur toute la place concernée + point + étiquette ---
   map.addLayer({
     id: 'evenements-disques',
@@ -157,6 +171,22 @@ map.on('load', async () => {
   });
   map.on('mouseenter', 'travaux-voies', () => { map.getCanvas().style.cursor = 'pointer'; });
   map.on('mouseleave', 'travaux-voies', () => { map.getCanvas().style.cursor = ''; });
+
+  // Clic sur un tronçon zoné (piétonisation, chantier linéaire…) : même popup que les rues
+  map.on('click', 'travaux-segments', (e) => {
+    const f = e.features[0];
+    const p = f.properties;
+    const badgeClass = p.statut === 'fermee' ? 'fermee' : p.statut === 'partielle' ? 'partielle' : 'info';
+    new maplibregl.Popup()
+      .setLngLat(e.lngLat)
+      .setHTML(`<span class="badge ${badgeClass}">${p.statut}</span><h3>${p.titre}</h3>
+        <p>${p.description || ''}</p><p><em>${p.lieu || ''}</em></p>
+        ${p.circulation ? `<p>🚗 Circulation : <strong>${{ fermee: 'fermée (deux sens)', sens_unique: 'sens unique (un seul sens accessible)', partielle: 'maintenue mais aménagée', info: 'pas d\'impact sur la circulation' }[p.circulation] || p.circulation}</strong></p>` : ''}
+        ${p.debut ? `<p>📅 du ${fmtDate(p.debut)}${p.fin ? ' au ' + fmtDate(p.fin) : ''}</p>` : ''}`)
+      .addTo(map);
+  });
+  map.on('mouseenter', 'travaux-segments', () => { map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', 'travaux-segments', () => { map.getCanvas().style.cursor = ''; });
 
   // Popups au clic
   for (const [layer, kind] of [['travaux-points', 'travaux'], ['evenements-points', 'evenements']]) {
@@ -306,9 +336,12 @@ function appliquerFiltres() {
   // Repeint en rouge les voies OSM des travaux visibles (rue elle-même, pas un trait par-dessus)
   // Toujours exécuté (hors garde de hash) pour être sûr que le filtre est appliqué au chargement
   if (map.getLayer('travaux-voies')) {
-    // Seules les vraies restrictions de circulation surlignent la rue entière ;
-    // les travaux "info" (stationnement interdit, déménagement, zone 30…) ne gardent que leur point à l'adresse.
-    const voies = [...new Set(ft.filter(f => (f.properties.circulation || 'partielle') !== 'info').flatMap(f => f.properties.voies || []))]; // match exige des libellés uniques
+    // Surlignage de la rue entière (OSM) uniquement pour les travaux ponctuels (Point) avec impact circulation ;
+    // les travaux "info" ne gardent que leur point, et les travaux à tronçon zoné (LineString) sont tracés
+    // fidèlement par la couche travaux-segments (pas de dépassement du zonage de l'arrêté).
+    const voies = [...new Set(ft
+      .filter(f => f.geometry.type !== 'LineString' && (f.properties.circulation || 'partielle') !== 'info')
+      .flatMap(f => f.properties.voies || []))]; // match exige des libellés uniques
     const filtre = voies.length
       ? ['any',
           ['match', ['get', 'name'], voies, true, false],
@@ -318,11 +351,14 @@ function appliquerFiltres() {
     // Couleur / style de la rue selon l'accessibilité réelle (circulation du travaux)
     // fermée = rouge plein · sens unique = orange tireté · partielle = jaune · info = gris
     const circParVoie = {};
-    for (const f of ft) for (const v of (f.properties.voies || [])) {
-      const c = f.properties.circulation || 'partielle';
-      // priorité : fermée > sens_unique > partielle > info
-      const prio = { fermee: 4, sens_unique: 3, partielle: 2, info: 1 };
-      if (!circParVoie[v] || prio[c] > prio[circParVoie[v]]) circParVoie[v] = c;
+    for (const f of ft) {
+      if (f.geometry.type === 'LineString') continue; // tronçon déjà tracé par travaux-segments
+      for (const v of (f.properties.voies || [])) {
+        const c = f.properties.circulation || 'partielle';
+        // priorité : fermée > sens_unique > partielle > info
+        const prio = { fermee: 4, sens_unique: 3, partielle: 2, info: 1 };
+        if (!circParVoie[v] || prio[c] > prio[circParVoie[v]]) circParVoie[v] = c;
+      }
     }
     const entrees = Object.entries(circParVoie).flatMap(([v, c]) => [v, c]);
     // On suit le même libellé que le filtre (name, sinon name:fr) pour éviter toute divergence de couleur
@@ -399,13 +435,13 @@ function volerVers(coords) {
 
 // --- Focus : seul l'élément cliqué reste bien visible, les autres sont estompés ---
 function appliquerFocus() {
-  const layers = ['travaux-disques', 'travaux-points', 'travaux-labels',
+  const layers = ['travaux-segments', 'travaux-disques', 'travaux-points', 'travaux-labels',
     'evenements-disques', 'evenements-points', 'evenements-labels'];
   for (const id of layers) {
     if (!map.getLayer(id)) continue;
     const estTravaux = id.includes('travaux');
-    const prop = id.includes('labels') ? 'text-opacity' : 'circle-opacity';
-    const base = id.includes('disques') ? (estTravaux ? 0.22 : 0.20) : id.includes('labels') ? 1 : 0.9;
+    const prop = id.includes('labels') ? 'text-opacity' : id.includes('voies') || id.includes('segments') ? 'line-opacity' : 'circle-opacity';
+    const base = id.includes('disques') ? (estTravaux ? 0.22 : 0.20) : id.includes('labels') ? 1 : (id.includes('voies') || id.includes('segments')) ? 0.95 : 0.9;
     if (state.focus) {
       map.setPaintProperty(id, prop, ['match', ['get', 'id'], state.focus, base, base * 0.12]);
     } else {
@@ -481,8 +517,8 @@ document.getElementById('tout-afficher').addEventListener('click', () => {
 // --- Contrôles d'affichage ---
 document.getElementById('toggle-travaux').addEventListener('change', (e) => {
   const v = e.target.checked ? 'visible' : 'none';
-  for (const l of ['travaux-voies', 'travaux-disques', 'travaux-points', 'travaux-labels']) {
-    map.setLayoutProperty(l, 'visibility', v);
+  for (const l of ['travaux-voies', 'travaux-segments', 'travaux-disques', 'travaux-points', 'travaux-labels']) {
+    if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', v);
   }
 });
 document.getElementById('toggle-evenements').addEventListener('change', (e) => {
