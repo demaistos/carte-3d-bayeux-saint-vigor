@@ -51,4 +51,15 @@ Les travaux et événements fournis sont issus de sources officielles (voir cham
 - **MapLibre GL JS** (CDN) + tuiles vectorielles libres **OpenFreeMap** (données © OpenStreetMap)
 - Bâtiments en **3D** par extrusion (`fill-extrusion`) à partir des hauteurs OSM, avec bascule 2D/3D
 - **Monuments en 3D détaillée** : la cathédrale Notre-Dame de Bayeux est reconstruite partie par partie à partir des données OSM (`data/monuments.geojson`) — nef (22 m), deux tours de façade (60 m), tour de la croisée (60 m) et flèche (76,5 m) — et l'extrusion OSM générique est masquée dessous
+- **Relief 3D réel** : tuiles DEM terrarium gratuites AWS Open Data (`elevation-tiles-prod`, maxzoom 15) + couche hillshade ; les bâtiments et monuments se calent sur le terrain (`setTerrain`)
+- **Dégradé de hauteur** sur les extrusions (blanc → gris selon `render_height`) pour mieux lire les volumes
+
+## Sources 3D de qualité (recherche 2026)
+
+| Source | Qualité | Conditions |
+|---|---|---|
+| Google Photorealistic 3D Tiles (maillage photogrammétrie, rendu MapLibre via Map Tiles API) | meilleure du marché | clé API Google Cloud ; 1000 requêtes/mois gratuites puis ~6 $/1000 |
+| Cesium ion (basemap 3D + relief) | très bonne | compte + crédits (free tier) |
+| AWS Terrain Tiles (relief, terrarium) | ✅ utilisé ici | gratuit |
+| Overture Maps | pas de thème `buildings_3d` (vérifié en 2026-11) | gratuit, 2D seulement |
 - Coordonnées des lieux réels (cathédrale, Tapisserie, place de Gaulle, D13 de Saint-Vigor, etc. — approximatives, à affiner au besoin)

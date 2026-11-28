@@ -48,6 +48,8 @@ map.addControl(new maplibregl.ScaleControl(), 'bottom-left');
 
 map.on('load', async () => {
   map.jumpTo({ pitch: 55, bearing: -20 });
+  // Relief 3D réel (AWS terrain tiles) — les bâtiments et monuments s'y calent
+  if (map.getSource('relief')) map.setTerrain({ source: 'relief', exaggeration: 1.3 });
 
   map.addSource('travaux', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addSource('evenements', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });

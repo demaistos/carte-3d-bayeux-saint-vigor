@@ -24,6 +24,14 @@ window.STYLE_CLAIR = {
       url: 'https://tiles.openfreemap.org/backup_planet',
       attribution: '© OpenFreeMap © OpenMapTiles | Données © OpenStreetMap',
     },
+    // Relief 3D réel : tuiles DEM terrarium gratuites d'AWS (Open Data), maxzoom 15
+    relief: {
+      type: 'raster-dem',
+      tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+      tileSize: 256,
+      maxzoom: 15,
+      attribution: 'Relief : © AWS Open Data (SRTM, MERIT, etc.)',
+    },
   },
   layers: [
     { id: 'fond', type: 'background', paint: { 'background-color': '#ffffff' } },
@@ -53,6 +61,17 @@ window.STYLE_CLAIR = {
       id: 'eau', type: 'fill', source: 'osm', 'source-layer': 'water',
       paint: { 'fill-color': '#a9d2f2' },
     },
+
+    // Relief ombré (hillshade sur le modèle numérique de terrain AWS, ajouté dans app.js)
+    {
+      id: 'relief-ombre', type: 'hillshade', source: 'relief',
+      paint: {
+        'hillshade-illumination-anchor': 'viewport',
+        'hillshade-shadow-color': 'rgba(60, 60, 70, 0.18)',
+        'hillshade-highlight-color': 'rgba(255, 255, 255, 0.25)',
+        'hillshade-accent-color': 'rgba(40, 40, 50, 0.12)',
+      },
+    },
     {
       id: 'cours-eau', type: 'line', source: 'osm', 'source-layer': 'waterway',
       paint: {
@@ -72,7 +91,9 @@ window.STYLE_CLAIR = {
       minzoom: 14,
       filter: ['!', ['has', 'hide_3d']],
       paint: {
-        'fill-extrusion-color': '#fbfbfb',
+        // Dégradé subtil selon la hauteur : les volumes hauts tirent vers le gris pour mieux lire les formes
+        'fill-extrusion-color': ['interpolate', ['linear'], ['get', 'render_height'],
+          0, '#ffffff', 12, '#f7f7f5', 30, '#eeeeec', 60, '#e6e6e3'],
         'fill-extrusion-height': ['get', 'render_height'],
         'fill-extrusion-base': ['get', 'render_min_height'],
         'fill-extrusion-opacity': 1,
