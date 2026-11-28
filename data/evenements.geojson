@@ -8,8 +8,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -0.7077,
-     49.2769
+     -0.707202,
+     49.276159
     ]
    },
    "properties": {
@@ -134,8 +134,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -0.7077,
-     49.2769
+     -0.707202,
+     49.276159
     ]
    },
    "properties": {
