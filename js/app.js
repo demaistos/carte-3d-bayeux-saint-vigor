@@ -49,7 +49,7 @@ map.addControl(new maplibregl.ScaleControl(), 'bottom-left');
 map.on('load', async () => {
   map.jumpTo({ pitch: 55, bearing: -20 });
   // Relief 3D réel (AWS terrain tiles) — les bâtiments et monuments s'y calent
-  if (map.getSource('relief')) map.setTerrain({ source: 'relief', exaggeration: 1.3 });
+  if (map.getSource('relief')) map.setTerrain({ source: 'relief', exaggeration: 1.0 });
 
   map.addSource('travaux', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addSource('evenements', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -469,6 +469,17 @@ document.getElementById('toggle-3d').addEventListener('change', (e) => {
   }
   map.easeTo({ pitch: e.target.checked ? 55 : 0 });
 });
+// --- Mode satellite hybride (fond imagerie + relief 3D + bâtiments, façon Apple Maps) ---
+document.getElementById('toggle-satellite').addEventListener('change', (e) => {
+  const on = e.target.checked;
+  map.setLayoutProperty('satellite', 'visibility', on ? 'visible' : 'none');
+  // En mode satellite, on estompe les aplats de couleur pour laisser voir l'imagerie
+  map.setPaintProperty('landcover', 'fill-opacity', on ? 0 : 1);
+  map.setPaintProperty('landuse', 'fill-opacity', on ? 0 : 1);
+  map.setPaintProperty('parcs', 'fill-opacity', on ? 0.3 : 1);
+  map.setPaintProperty('eau', 'fill-opacity', on ? 0.55 : 1);
+});
+
 document.getElementById('refresh').addEventListener('click', rafraichirDonnees);
 
 for (const tab of document.querySelectorAll('.tab')) {

@@ -32,9 +32,24 @@ window.STYLE_CLAIR = {
       maxzoom: 15,
       attribution: 'Relief : © AWS Open Data (SRTM, MERIT, etc.)',
     },
+    // Imagerie satellite gratuite (mode hybride façon Apple Maps), activée par le bouton 🛰️
+    satellite: {
+      type: 'raster',
+      tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution: 'Imagerie : © Esri, Maxar, Earthstar Geographics',
+    },
   },
   layers: [
     { id: 'fond', type: 'background', paint: { 'background-color': '#ffffff' } },
+
+    // Fond satellite (caché par défaut, activé par le bouton 🛰️)
+    {
+      id: 'satellite', type: 'raster', source: 'satellite',
+      layout: { visibility: 'none' },
+      paint: { 'raster-saturation': -0.15, 'raster-brightness-max': 0.95 },
+    },
 
     // Végétation et occupation du sol (tons très clairs)
     {
@@ -67,9 +82,9 @@ window.STYLE_CLAIR = {
       id: 'relief-ombre', type: 'hillshade', source: 'relief',
       paint: {
         'hillshade-illumination-anchor': 'viewport',
-        'hillshade-shadow-color': 'rgba(60, 60, 70, 0.18)',
-        'hillshade-highlight-color': 'rgba(255, 255, 255, 0.25)',
-        'hillshade-accent-color': 'rgba(40, 40, 50, 0.12)',
+        'hillshade-shadow-color': 'rgba(60, 60, 70, 0.10)',
+        'hillshade-highlight-color': 'rgba(255, 255, 255, 0.18)',
+        'hillshade-accent-color': 'rgba(40, 40, 50, 0.07)',
       },
     },
     {
