@@ -302,7 +302,9 @@ function appliquerFiltres() {
   // Repeint en rouge les voies OSM des travaux visibles (rue elle-même, pas un trait par-dessus)
   // Toujours exécuté (hors garde de hash) pour être sûr que le filtre est appliqué au chargement
   if (map.getLayer('travaux-voies')) {
-    const voies = [...new Set(ft.flatMap(f => f.properties.voies || []))]; // match exige des libellés uniques
+    // Seules les vraies restrictions de circulation surlignent la rue entière ;
+    // les travaux "info" (stationnement interdit, déménagement, zone 30…) ne gardent que leur point à l'adresse.
+    const voies = [...new Set(ft.filter(f => (f.properties.circulation || 'partielle') !== 'info').flatMap(f => f.properties.voies || []))]; // match exige des libellés uniques
     const filtre = voies.length
       ? ['any',
           ['match', ['get', 'name'], voies, true, false],
