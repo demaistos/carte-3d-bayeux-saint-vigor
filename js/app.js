@@ -65,15 +65,19 @@ map.on('load', async () => {
       'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 9, 19, 16],
     },
   }, 'limites');
+  // Couleur selon l'accessibilité (comme le surlignage des rues) : fermée=rouge, sens unique=orange, partielle=jaune, info=gris
+  const COUL_CIRC = ['match', ['get', 'circulation'],
+    'fermee', '#d32f2f', 'sens_unique', '#ef6c00', 'partielle', '#f9a825', 'info', '#9e9e9e',
+    '#d32f2f'];
   map.addLayer({
     id: 'travaux-disques',
     type: 'circle', source: 'travaux',
     filter: ['!=', ['geometry-type'], 'LineString'],
     paint: {
       'circle-radius': RAYON_PX,
-      'circle-color': '#e53935',
+      'circle-color': COUL_CIRC,
       'circle-opacity': 0.22,
-      'circle-stroke-color': '#e53935',
+      'circle-stroke-color': COUL_CIRC,
       'circle-stroke-width': 1.5,
       'circle-stroke-opacity': 0.6,
     },
@@ -84,7 +88,7 @@ map.on('load', async () => {
     filter: ['==', ['geometry-type'], 'Point'], // seules les adresses numérotées ont un point ; les rues sont surlignées via travaux-voies
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 5, 18, 11],
-      'circle-color': '#e53935',
+      'circle-color': COUL_CIRC,
       'circle-stroke-color': '#fff',
       'circle-stroke-width': 2.5,
     },
@@ -94,7 +98,11 @@ map.on('load', async () => {
     type: 'symbol', source: 'travaux',
     minzoom: 13.5,
     layout: { 'text-field': ['get', 'titre'], 'text-size': 12, 'text-offset': [0, 1.8], 'text-anchor': 'top' },
-    paint: { 'text-color': '#b71c1c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 },
+    paint: {
+      'text-color': ['match', ['get', 'circulation'],
+        'fermee', '#b71c1c', 'sens_unique', '#e65100', 'partielle', '#b28704', 'info', '#616161', '#b71c1c'],
+      'text-halo-color': '#fff', 'text-halo-width': 1.5,
+    },
   });
 
   // --- Événements : disque violet sur toute la place concernée + point + étiquette ---
