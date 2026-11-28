@@ -139,7 +139,11 @@ map.on('load', async () => {
   // Clic sur une rue surlignée : ouvre la fiche du travaux correspondant
   map.on('click', 'travaux-voies', (e) => {
     const nom = e.features[0].properties.name;
-    const f = state.travaux.find(t => (t.properties.voies || []).includes(nom) && actifLe(t, state.date) && correspond(t));
+    // Plusieurs travaux peuvent toucher la rue : on affiche celui à la restriction la plus forte
+    // (la rue est colorée selon cette même priorité, donc popup et couleur restent cohérents)
+    const prio = { fermee: 4, sens_unique: 3, partielle: 2, info: 1 };
+    const candidats = state.travaux.filter(t => (t.properties.voies || []).includes(nom) && actifLe(t, state.date) && correspond(t));
+    const f = candidats.sort((a, b) => (prio[b.properties.circulation] || 0) - (prio[a.properties.circulation] || 0))[0];
     if (!f) return;
     const p = f.properties;
     const badgeClass = p.statut === 'fermee' ? 'fermee' : p.statut === 'partielle' ? 'partielle' : 'info';
@@ -321,7 +325,8 @@ function appliquerFiltres() {
       if (!circParVoie[v] || prio[c] > prio[circParVoie[v]]) circParVoie[v] = c;
     }
     const entrees = Object.entries(circParVoie).flatMap(([v, c]) => [v, c]);
-    const couleur = ['match', ['coalesce', ['get', 'name:fr'], ['get', 'name']],
+    // On suit le même libellé que le filtre (name, sinon name:fr) pour éviter toute divergence de couleur
+    const couleur = ['match', ['coalesce', ['get', 'name'], ['get', 'name:fr']],
       ...entrees.map(([v, c]) => [v, { fermee: '#d32f2f', sens_unique: '#ef6c00', partielle: '#f9a825', info: '#9e9e9e' }[c]]),
       '#d32f2f'];
     map.setPaintProperty('travaux-voies', 'line-color', couleur);
