@@ -50,4 +50,5 @@ Les travaux et événements fournis sont issus de sources officielles (voir cham
 - **Rendu 100 % vectoriel** (tuiles vectorielles + glyphes vectoriels, aucune image raster) : netteté type SVG à tous les zooms, overzoom possible jusqu'au zoom 19, `antialias` activé pour des arêtes de bâtiments lissées
 - **MapLibre GL JS** (CDN) + tuiles vectorielles libres **OpenFreeMap** (données © OpenStreetMap)
 - Bâtiments en **3D** par extrusion (`fill-extrusion`) à partir des hauteurs OSM, avec bascule 2D/3D
+- **Monuments en 3D détaillée** : la cathédrale Notre-Dame de Bayeux est reconstruite partie par partie à partir des données OSM (`data/monuments.geojson`) — nef (22 m), deux tours de façade (60 m), tour de la croisée (60 m) et flèche (76,5 m) — et l'extrusion OSM générique est masquée dessous
 - Coordonnées des lieux réels (cathédrale, Tapisserie, place de Gaulle, D13 de Saint-Vigor, etc. — approximatives, à affiner au besoin)

@@ -46,7 +46,7 @@ const map = new maplibregl.Map({
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
 map.addControl(new maplibregl.ScaleControl(), 'bottom-left');
 
-map.on('load', () => {
+map.on('load', async () => {
   map.jumpTo({ pitch: 55, bearing: -20 });
 
   map.addSource('travaux', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -165,6 +165,40 @@ map.on('load', () => {
     });
     map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
+  }
+
+  // --- Monuments en 3D détaillée (cathédrale de Bayeux : nef, tours, croisée, flèche) ---
+  try {
+    const mon = await fetch('data/monuments.geojson').then(r => r.json());
+    map.addSource('monuments', { type: 'geojson', data: mon });
+    map.addLayer({
+      id: 'monuments-3d',
+      type: 'fill-extrusion',
+      source: 'monuments',
+      paint: {
+        'fill-extrusion-color': ['get', 'couleur'],
+        'fill-extrusion-height': ['get', 'hauteur'],
+        'fill-extrusion-base': ['get', 'base'],
+        'fill-extrusion-opacity': 1,
+      },
+    }, 'routes-casing');
+    // Masque l'extrusion OSM générique sous les monuments (ex. cathédrale à 76,5 m = bloc informe)
+    const ring = mon.masque.coordinates[0];
+    const cx = ring.reduce((s, c) => s + c[0], 0) / ring.length;
+    const cy = ring.reduce((s, c) => s + c[1], 0) / ring.length;
+    const marge = 0.00012; // ~10 m : on dilate le contour depuis le centroïde pour englober l'emprise OSM
+    const dilate = ring.map(c => {
+      const dx = c[0] - cx, dy = c[1] - cy;
+      const d = Math.hypot(dx, dy) || 1;
+      return [c[0] + dx / d * marge, c[1] + dy / d * marge];
+    });
+    map.setFilter('building-3d', ['all',
+      ['!', ['has', 'hide_3d']],
+      ['!', ['within', { type: 'Polygon', coordinates: [dilate] }]],
+      ['!=', ['coalesce', ['get', 'name:fr'], ['get', 'name']], 'Cathédrale Notre-Dame-de-l\'Assomption'],
+    ]);
+  } catch (err) {
+    console.error('Impossible de charger les monuments 3D', err);
   }
 
   restreindreZone();
@@ -427,8 +461,9 @@ document.getElementById('toggle-evenements').addEventListener('change', (e) => {
   }
 });
 document.getElementById('toggle-3d').addEventListener('change', (e) => {
-  if (map.getLayer('building-3d')) {
-    map.setLayoutProperty('building-3d', 'visibility', e.target.checked ? 'visible' : 'none');
+  const v = e.target.checked ? 'visible' : 'none';
+  for (const l of ['building-3d', 'monuments-3d']) {
+    if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', v);
   }
   map.easeTo({ pitch: e.target.checked ? 55 : 0 });
 });
