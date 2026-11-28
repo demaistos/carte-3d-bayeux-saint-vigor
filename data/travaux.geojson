@@ -1,0 +1,880 @@
+{
+  "type": "FeatureCollection",
+  "name": "travaux",
+  "sources": [
+    "saintvigorlegrand.fr/urbanisme/infos-travaux (nov. 2026)",
+    "bayeux.fr/fr/actualites (26/11/2026)",
+    "bayeux-intercom.fr / calvados.fr (programme routier 2026)",
+    "https://www.bayeux.fr/fr/arretes-municipaux"
+  ],
+  "features": [
+    {
+      "type": "Feature",
+      "id": "t1",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.6871,
+            49.2735
+          ],
+          [
+            -0.6895,
+            49.2733
+          ],
+          [
+            -0.6865,
+            49.2765
+          ]
+        ]
+      },
+      "properties": {
+        "titre": "RD613 By-pass — giratoire et voie verte",
+        "statut": "fermee",
+        "description": "Création d'un giratoire et d'une voie verte sur la RD613 (by-pass). Route barrée par secteurs. Chantier Département du Calvados + commune (450 000 € TTC, cofinancé). Source : saintvigorlegrand.fr / calvados.fr.",
+        "lieu": "Saint-Vigor-le-Grand, RD613 by-pass",
+        "debut": "2026-11-02",
+        "fin": "2027-02-27",
+        "rayon": 0,
+        "id": "t1",
+        "voies": [
+          "RD 613",
+          "D 613"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "t2",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.6886,
+            49.2736
+          ],
+          [
+            -0.6869,
+            49.2826
+          ]
+        ]
+      },
+      "properties": {
+        "titre": "Boulevard Winston Churchill — réseaux EU/EP",
+        "statut": "partielle",
+        "description": "Renouvellement des réseaux d'eaux usées et d'eau potable par Bayeux Intercom à partir de novembre. Circulation maintenue en alternat. Source : saintvigorlegrand.fr.",
+        "lieu": "Saint-Vigor-le-Grand, boulevard Winston Churchill",
+        "debut": "2026-11-02",
+        "fin": "2027-01-29",
+        "rayon": 0,
+        "id": "t2",
+        "voies": [
+          "Boulevard Winston Churchill"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "t3",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.6925,
+            49.284
+          ],
+          [
+            -0.6936,
+            49.2871
+          ]
+        ]
+      },
+      "properties": {
+        "titre": "Rue de la Pigache et Hameau de la Rivière — réseaux",
+        "statut": "partielle",
+        "description": "Poursuite du renouvellement des réseaux d'eaux usées et d'eau potable (Bayeux Intercom) rue de la Pigache et Hameau de la Rivière. Source : saintvigorlegrand.fr.",
+        "lieu": "Saint-Vigor-le-Grand, rue de la Pigache / Hameau de la Rivière",
+        "debut": "2026-11-09",
+        "fin": "2027-01-29",
+        "rayon": 0,
+        "id": "t3",
+        "voies": [
+          "Rue de la Pigache",
+          "Hameau de la Rivière"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "t4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7143,
+          49.2763
+        ]
+      },
+      "properties": {
+        "titre": "Cimetière de l'Ouest — monument aux morts belge",
+        "statut": "info",
+        "description": "Restauration du monument aux morts dédié aux soldats belges (demande de la cellule Sépultures de guerre de la Ware Heritage Institute, Bruxelles). Chantier du lundi 23 novembre au vendredi 18 décembre 2026. Source : bayeux.fr, actu du 25/11/2026.",
+        "lieu": "Bayeux, cimetière de l'Ouest",
+        "debut": "2026-11-23",
+        "fin": "2026-12-18",
+        "rayon": 30,
+        "id": "t4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "t5",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.7012,
+            49.2865
+          ],
+          [
+            -0.7013,
+            49.2841
+          ]
+        ]
+      },
+      "properties": {
+        "titre": "Av. Dubois de la Cotardière — circulation interdite sens Caen",
+        "statut": "fermee",
+        "description": "Travaux de renouvellement des réseaux d'eau potable et d'assainissement (Bayeux Intercom) : circulation interdite en direction de Caen, du carrefour av. Dubois de la Cotardière / bd d'Eindhoven jusqu'au giratoire de la route d'Arromanches. Source : bayeux-intercom.fr.",
+        "lieu": "Bayeux, avenue Dubois de la Cotardière",
+        "debut": "2026-11-16",
+        "fin": "2027-01-15",
+        "rayon": 0,
+        "id": "t5",
+        "voies": [
+          "Avenue Dubois de la Cotardière"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "t6",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.7167,
+            49.2882
+          ],
+          [
+            -0.7066,
+            49.2809
+          ],
+          [
+            -0.7228,
+            49.2764
+          ]
+        ]
+      },
+      "properties": {
+        "titre": "Campagne de réfection de voirie — rue Reine Edith, rue d'Éterville, place de Sercq",
+        "statut": "partielle",
+        "description": "Reprises d'enrobés et mise en accessibilité PMR (bateaux, bandes podotactiles, potelets) dans le cadre du programme voirie de la Ville de Bayeux (~500 000 €). Source : bayeux.fr, « Travaux de réfection de voirie ».",
+        "lieu": "Bayeux, rue Reine Edith / rue d'Éterville / place de Sercq",
+        "debut": "2026-11-09",
+        "fin": "2027-03-31",
+        "rayon": 0,
+        "id": "t6",
+        "voies": [
+          "Rue Reine Edith",
+          "Rue d'Éterville",
+          "Place de Sercq"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7065445,
+          49.2770807
+        ]
+      },
+      "properties": {
+        "id": "a1",
+        "titre": "Mise en sécurité — 37 rue du Général de Dais",
+        "statut": "info",
+        "description": "Stationnement interdit au 37 rue du Général de Dais dès le 27 novembre 2026. — Réf. AM SG2026-970. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, 37 rue du Général de Dais",
+        "debut": "2026-11-27",
+        "fin": "2027-12-31",
+        "rayon": 15,
+        "ref": "AM SG2026-970",
+        "voies": [
+          "Rue du Général de Dais"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.6952,
+          49.273
+        ]
+      },
+      "properties": {
+        "id": "a2",
+        "titre": "Travaux rue de Bellefontaine (SERPOLLET)",
+        "statut": "partielle",
+        "description": "Chantier rue de Bellefontaine du 23 novembre au 4 décembre 2026. — Réf. AM SG2026-943. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, rue de Bellefontaine",
+        "debut": "2026-11-23",
+        "fin": "2026-12-04",
+        "rayon": 0,
+        "ref": "AM SG2026-943",
+        "voies": [
+          "Rue de Bellefontaine"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7107,
+          49.2761
+        ]
+      },
+      "properties": {
+        "id": "a3",
+        "titre": "Travaux rue Pierre-François Delaunay (ID VERDE)",
+        "statut": "partielle",
+        "description": "Chantier rue Pierre-François Delaunay du 23 au 27 novembre 2026. — Réf. AMG2026-942. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, rue Pierre-François Delaunay",
+        "debut": "2026-11-23",
+        "fin": "2026-11-27",
+        "rayon": 0,
+        "ref": "AMG2026-942",
+        "voies": [
+          "Rue Pierre-François Delaunay"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.6952,
+          49.273
+        ]
+      },
+      "properties": {
+        "id": "a4",
+        "titre": "Travaux rue de Bellefontaine (AMELINE)",
+        "statut": "partielle",
+        "description": "Chantier rue de Bellefontaine du 10 au 27 novembre 2026. — Réf. AM SG2026-915. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, rue de Bellefontaine",
+        "debut": "2026-11-10",
+        "fin": "2026-11-27",
+        "rayon": 0,
+        "ref": "AM SG2026-915",
+        "voies": [
+          "Rue de Bellefontaine"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7207,
+          49.2771
+        ]
+      },
+      "properties": {
+        "id": "a5",
+        "titre": "Travaux rue de Guernesey (TELEC SERVICES)",
+        "statut": "partielle",
+        "description": "Chantier rue de Guernesey du 9 novembre au 9 décembre 2026. — Réf. AM SG2026-906. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, rue de Guernesey",
+        "debut": "2026-11-09",
+        "fin": "2026-12-09",
+        "rayon": 0,
+        "ref": "AM SG2026-906",
+        "voies": [
+          "Rue de Guernesey"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7016,
+          49.2744
+        ]
+      },
+      "properties": {
+        "id": "a6",
+        "titre": "Travaux rue de Nesmond (SERPOLLET)",
+        "statut": "partielle",
+        "description": "Chantier rue de Nesmond du 2 novembre au 2 décembre 2026. — Réf. AM SG2026-884. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, rue de Nesmond",
+        "debut": "2026-11-02",
+        "fin": "2026-12-02",
+        "rayon": 0,
+        "ref": "AM SG2026-884",
+        "voies": [
+          "Rue de Nesmond"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a7",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.7012,
+            49.2865
+          ],
+          [
+            -0.7013,
+            49.2841
+          ]
+        ]
+      },
+      "properties": {
+        "id": "a7",
+        "titre": "Travaux av. Dubois de la Cotardière (SATO)",
+        "statut": "partielle",
+        "description": "Chantier avenue Dubois de la Cotardière du 9 novembre au 9 décembre 2026. — Réf. AM SG2026-878. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, avenue Yves Dubois de la Cotardière",
+        "debut": "2026-11-09",
+        "fin": "2026-12-09",
+        "rayon": 0,
+        "ref": "AM SG2026-878",
+        "voies": [
+          "Avenue Yves Dubois de la Cotardière"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.716,
+          49.2755
+        ]
+      },
+      "properties": {
+        "id": "a8",
+        "titre": "Travaux route de Littry (ELITEL RÉSEAUX)",
+        "statut": "partielle",
+        "description": "Chantier route de Littry du 20 novembre au 21 décembre 2026. — Réf. AM SG2026-877. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, route de Littry",
+        "debut": "2026-11-20",
+        "fin": "2026-12-21",
+        "rayon": 0,
+        "ref": "AM SG2026-877",
+        "voies": [
+          "Route de Littry"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.6988575,
+          49.2761665
+        ]
+      },
+      "properties": {
+        "id": "a9",
+        "titre": "Travaux au 63 rue Saint-Jean",
+        "statut": "partielle",
+        "description": "Chantier au 63 rue Saint-Jean du 12 octobre au 27 novembre 2026. — Réf. AM SG2026-783. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, 63 rue Saint-Jean",
+        "debut": "2026-10-12",
+        "fin": "2026-11-27",
+        "rayon": 15,
+        "ref": "AM SG2026-783",
+        "voies": [
+          "Rue Saint-Jean"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a10",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7035,
+          49.278
+        ]
+      },
+      "properties": {
+        "id": "a10",
+        "titre": "Travaux au 12 rue du Genas Duhomme",
+        "statut": "partielle",
+        "description": "Chantier au 12 rue du Genas Duhomme du 17 septembre au 17 décembre 2026. — Réf. AM SG2026-771. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, 12 rue du Genas Duhomme",
+        "debut": "2026-09-17",
+        "fin": "2026-12-17",
+        "rayon": 15,
+        "ref": "AM SG2026-771",
+        "voies": [
+          "Rue Genas-Duhomme"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a11",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -0.6956,
+            49.275
+          ],
+          [
+            -0.6989,
+            49.2762
+          ]
+        ]
+      },
+      "properties": {
+        "id": "a11",
+        "titre": "Piétonisation rue Saint-Jean",
+        "statut": "fermee",
+        "description": "Rue Saint-Jean piétonnisée du 1er avril au 31 décembre 2026. — Réf. AM SG2026-273. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, rue Saint-Jean",
+        "debut": "2026-04-01",
+        "fin": "2026-12-31",
+        "rayon": 0,
+        "ref": "AM SG2026-273",
+        "voies": [
+          "Rue Saint-Jean"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a12",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.6933,
+          49.2752
+        ]
+      },
+      "properties": {
+        "id": "a12",
+        "titre": "Travaux cour des Platanes (SADE CGTH)",
+        "statut": "partielle",
+        "description": "Chantier cour des Platanes du 10 novembre au 4 décembre 2026. — Réf. AM SG2026-917. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, cours des Platanes",
+        "debut": "2026-11-10",
+        "fin": "2026-12-04",
+        "rayon": 20,
+        "ref": "AM SG2026-917",
+        "voies": [
+          "Cours des Platanes"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a13",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7065445,
+          49.2770807
+        ]
+      },
+      "properties": {
+        "id": "a13",
+        "titre": "Déménagement rue du Général de Dais (NOUET)",
+        "statut": "info",
+        "description": "Déménagement rue du Général de Dais le 30 novembre 2026. — Réf. AM SG2026-918. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, rue du Général de Dais",
+        "debut": "2026-11-30",
+        "fin": "2026-11-30",
+        "rayon": 10,
+        "ref": "AM SG2026-918",
+        "voies": [
+          "Rue du Général de Dais"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a14",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7068055,
+          49.2786047
+        ]
+      },
+      "properties": {
+        "id": "a14",
+        "titre": "Déménagement au 70 rue Saint-Malo",
+        "statut": "info",
+        "description": "Déménagement au 70 rue Saint-Malo le 14 décembre 2026. — Réf. AM SG2026-923. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, 70 rue Saint-Malo",
+        "debut": "2026-12-14",
+        "fin": "2026-12-14",
+        "rayon": 10,
+        "ref": "AM SG2026-923",
+        "voies": [
+          "Rue Saint-Malo"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a15",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.6918,
+          49.2673
+        ]
+      },
+      "properties": {
+        "id": "a15",
+        "titre": "Travaux rue de la Résistance (TEIM)",
+        "statut": "partielle",
+        "description": "Chantier rue de la Résistance du 30 novembre au 11 décembre 2026. — Réf. AM G2026-950. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, rue de la Résistance",
+        "debut": "2026-11-30",
+        "fin": "2026-12-11",
+        "rayon": 0,
+        "ref": "AM G2026-950",
+        "voies": [
+          "Rue de la Résistance"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a16",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.707,
+          49.2693
+        ]
+      },
+      "properties": {
+        "id": "a16",
+        "titre": "Travaux chemin de la Cambette (TEIM)",
+        "statut": "partielle",
+        "description": "Chantier chemin de la Cambette du 30 novembre au 10 décembre 2026. — Réf. AM SG2026-941. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, chemin de la Cambette",
+        "debut": "2026-11-30",
+        "fin": "2026-12-10",
+        "rayon": 0,
+        "ref": "AM SG2026-941",
+        "voies": [
+          "Chemin de la Cambette"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a17",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7037,
+          49.2756
+        ]
+      },
+      "properties": {
+        "id": "a17",
+        "titre": "Montage spectacle « La Cathédrale de Guillaume »",
+        "statut": "partielle",
+        "description": "Montage du spectacle à la cathédrale les 12 et 13 décembre 2026. — Réf. AM SG2026-953. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, cathédrale Notre-Dame",
+        "debut": "2026-12-12",
+        "fin": "2026-12-13",
+        "rayon": 45,
+        "ref": "AM SG2026-953",
+        "voies": []
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a18",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7197,
+          49.2793
+        ]
+      },
+      "properties": {
+        "id": "a18",
+        "titre": "Travaux chemin Saint-Julien",
+        "statut": "partielle",
+        "description": "Chantier chemin Saint-Julien les 14 et 15 décembre 2026. — Réf. AM SG2026-957. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, chemin Saint-Julien",
+        "debut": "2026-12-14",
+        "fin": "2026-12-15",
+        "rayon": 0,
+        "ref": "AM SG2026-957",
+        "voies": [
+          "Chemin Saint-Julien"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a19",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.705,
+          49.2725
+        ]
+      },
+      "properties": {
+        "id": "a19",
+        "titre": "Circulation réglementée route de Tilly (CIRCET)",
+        "statut": "partielle",
+        "description": "Mesures de circulation route de Tilly le 14 décembre 2026. — Réf. AM SG2026-963. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, route de Tilly",
+        "debut": "2026-12-14",
+        "fin": "2026-12-14",
+        "rayon": 0,
+        "ref": "AM SG2026-963",
+        "voies": [
+          "Route de Tilly"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a20",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7023,
+          49.2781
+        ]
+      },
+      "properties": {
+        "id": "a20",
+        "titre": "Travaux rue des Bouchers (LES JARDINS D'ELLE)",
+        "statut": "partielle",
+        "description": "Chantier rue des Bouchers le 14 décembre 2026. — Réf. AM G2026-955. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, rue des Bouchers",
+        "debut": "2026-12-14",
+        "fin": "2026-12-14",
+        "rayon": 0,
+        "ref": "AM G2026-955",
+        "voies": [
+          "Rue des Bouchers"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a21",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7027,
+          49.2762
+        ]
+      },
+      "properties": {
+        "id": "a21",
+        "titre": "Travaux service Communication (mairie)",
+        "statut": "partielle",
+        "description": "Travaux au service Communication de la mairie du 4 décembre 2026 au 22 janvier 2027. — Réf. AM SG2026-964. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, mairie, 19 rue Laitière",
+        "debut": "2026-12-04",
+        "fin": "2027-01-22",
+        "rayon": 15,
+        "ref": "AM SG2026-964",
+        "voies": [
+          "Rue Laitière"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a22",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.708,
+          49.276
+        ]
+      },
+      "properties": {
+        "id": "a22",
+        "titre": "Travaux impasse Saint-Vigoret (SERPOLLET)",
+        "statut": "partielle",
+        "description": "Chantier impasse Saint-Vigoret du 10 au 18 décembre 2026. — Réf. AM SG2026-965. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, impasse Saint-Vigoret",
+        "debut": "2026-12-10",
+        "fin": "2026-12-18",
+        "rayon": 0,
+        "ref": "AM SG2026-965",
+        "voies": [
+          "Impasse Saint-Vigoret"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a23",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7084,
+          49.2795
+        ]
+      },
+      "properties": {
+        "id": "a23",
+        "titre": "Circulation réglementée place Saint-Patrice (CIRCET)",
+        "statut": "partielle",
+        "description": "Mesures de circulation place Saint-Patrice le 7 décembre 2026. — Réf. AM SG2026-967. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, place Saint-Patrice",
+        "debut": "2026-12-07",
+        "fin": "2026-12-07",
+        "rayon": 40,
+        "ref": "AM SG2026-967",
+        "voies": [
+          "Place Saint-Patrice"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a24",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7077,
+          49.2769
+        ]
+      },
+      "properties": {
+        "id": "a24",
+        "titre": "Dispositions Noël 2026 (place de Gaulle)",
+        "statut": "info",
+        "description": "Arrêté Noël 2026 (annule et remplace AM SG2026-945) : dispositions place de Gaulle et centre-ville. — Réf. AM SG2026-947. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, place Charles de Gaulle",
+        "debut": "2026-12-01",
+        "fin": "2027-01-06",
+        "rayon": 70,
+        "ref": "AM SG2026-947",
+        "voies": [
+          "Place Charles de Gaulle"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a25",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7065325,
+          49.2770058
+        ]
+      },
+      "properties": {
+        "id": "a25",
+        "titre": "Stationnement interdit — 39 rue du Général De Dais",
+        "statut": "info",
+        "description": "Interdiction de stationnement au 39 rue du Général De Dais depuis le 11 juin 2026 jusqu'à nouvel ordre. — Réf. AM SG2026-539. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, 39 rue du Général De Dais",
+        "debut": "2026-06-11",
+        "fin": "2027-12-31",
+        "rayon": 10,
+        "ref": "AM SG2026-539",
+        "voies": [
+          "Rue du Général de Dais"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a26",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7027,
+          49.2789
+        ]
+      },
+      "properties": {
+        "id": "a26",
+        "titre": "Zone 30 — contre-allée Vallée des Prés",
+        "statut": "info",
+        "description": "Contre-allée de la Vallée des Prés classée zone 30 (arrêté permanent 2026). — Réf. AM SG2026-723. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, avenue de la Vallée des Prés",
+        "debut": "2026-01-01",
+        "fin": "2026-12-31",
+        "rayon": 0,
+        "ref": "AM SG2026-723",
+        "voies": [
+          "Avenue de la Vallée des Prés"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a27",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.7032,
+          49.2768
+        ]
+      },
+      "properties": {
+        "id": "a27",
+        "titre": "Stationnement interdit devant garage — rue des Cuisiniers",
+        "statut": "info",
+        "description": "Interdiction permanente de stationnement devant le garage rue des Cuisiniers. — Réf. AM SG2026-412. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+        "lieu": "Bayeux, rue des Cuisiniers",
+        "debut": "2026-01-01",
+        "fin": "2026-12-31",
+        "rayon": 10,
+        "ref": "AM SG2026-412",
+        "voies": [
+          "Rue des Cuisiniers"
+        ]
+      }
+    }
+  ]
+}

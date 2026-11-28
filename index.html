@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carte 3D — Bayeux &amp; Saint-Vigor-le-Grand (travaux &amp; événements en temps réel)</title>
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="map"></div>
+
+  <aside id="panel">
+    <header>
+      <h1>Bayeux · Saint-Vigor-le-Grand</h1>
+      <p class="subtitle">Carte 3D — travaux &amp; événements en temps réel</p>
+      <p class="maj">Dernière mise à jour : <span id="maj">—</span></p>
+    </header>
+
+    <input id="recherche" type="search" placeholder="🔍 Rechercher une rue, une place, un événement…" />
+
+    <div class="controls">
+      <label><input type="checkbox" id="toggle-travaux" checked /> <span class="dot travaux"></span> Travaux / rues fermées</label>
+      <label><input type="checkbox" id="toggle-evenements" checked /> <span class="dot events"></span> Événements culturels</label>
+      <label><input type="checkbox" id="toggle-3d" checked /> Bâtiments 3D</label>
+      <div class="btns">
+        <button id="refresh">🔄 Rafraîchir</button>
+        <button id="tout-afficher" title="Tout afficher (ignore la date et la recherche)">Tout afficher</button>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="travaux">🚧 Travaux (<span id="count-travaux">0</span>)</button>
+      <button class="tab" data-tab="evenements">🎭 Événements (<span id="count-evenements">0</span>)</button>
+      <button class="tab" data-tab="calendrier">📅 Calendrier</button>
+    </nav>
+
+    <p id="filtre-actif" class="filtre-actif hidden"></p>
+
+    <ul id="liste-travaux" class="liste"></ul>
+    <ul id="liste-evenements" class="liste hidden"></ul>
+    <div id="liste-calendrier" class="hidden">
+      <div class="cal-head">
+        <button id="cal-prec">‹</button>
+        <strong id="cal-titre"></strong>
+        <button id="cal-suiv">›</button>
+      </div>
+      <div class="cal-jours">
+        <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+      </div>
+      <div id="cal-grille" class="cal-grille"></div>
+      <p class="cal-legende"><span class="dot travaux"></span> travaux · <span class="dot events"></span> événements</p>
+      <ul id="cal-items" class="liste"></ul>
+    </div>
+  </aside>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="js/style-clair.js?v=1"></script>
+  <script src="js/app.js?v=33"></script>
+</body>
+</html>
