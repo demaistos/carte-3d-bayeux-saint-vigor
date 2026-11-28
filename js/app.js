@@ -139,6 +139,7 @@ map.on('load', async () => {
       .setLngLat(e.lngLat)
       .setHTML(`<span class="badge ${badgeClass}">${p.statut}</span><h3>${p.titre}</h3>
         <p>${p.description || ''}</p><p><em>${p.lieu || ''}</em></p>
+        ${p.circulation ? `<p>🚗 Circulation : <strong>${{ fermee: 'fermée (deux sens)', sens_unique: 'sens unique (un seul sens accessible)', partielle: 'maintenue mais aménagée', info: 'pas d\'impact sur la circulation' }[p.circulation] || p.circulation}</strong></p>` : ''}
         ${p.debut ? `<p>📅 du ${fmtDate(p.debut)}${p.fin ? ' au ' + fmtDate(p.fin) : ''}</p>` : ''}`)
       .addTo(map);
   });
@@ -159,6 +160,7 @@ map.on('load', async () => {
         .setHTML(`<span class="badge ${badgeClass}">${badgeTxt}</span><h3>${p.titre}</h3>
           <p>${p.description || ''}</p>
           <p><em>${p.lieu || ''}</em></p>
+          ${kind === 'travaux' && p.circulation ? `<p>🚗 Circulation : <strong>${{ fermee: 'fermée (deux sens)', sens_unique: 'sens unique (un seul sens accessible)', partielle: 'maintenue mais aménagée', info: 'pas d\'impact sur la circulation' }[p.circulation] || p.circulation}</strong></p>` : ''}
           ${p.horaires ? `<p>🕒 ${p.horaires}</p>` : ''}
           ${p.debut ? `<p>📅 du ${fmtDate(p.debut)}${p.fin ? ' au ' + fmtDate(p.fin) : ''}</p>` : ''}`)
         .addTo(map);
@@ -299,6 +301,20 @@ function appliquerFiltres() {
           ['match', ['get', 'name:fr'], voies, true, false]]
       : ['==', ['get', 'name'], '__aucune__'];
     map.setFilter('travaux-voies', filtre);
+    // Couleur / style de la rue selon l'accessibilité réelle (circulation du travaux)
+    // fermée = rouge plein · sens unique = orange tireté · partielle = jaune · info = gris
+    const circParVoie = {};
+    for (const f of ft) for (const v of (f.properties.voies || [])) {
+      const c = f.properties.circulation || 'partielle';
+      // priorité : fermée > sens_unique > partielle > info
+      const prio = { fermee: 4, sens_unique: 3, partielle: 2, info: 1 };
+      if (!circParVoie[v] || prio[c] > prio[circParVoie[v]]) circParVoie[v] = c;
+    }
+    const entrees = Object.entries(circParVoie).flatMap(([v, c]) => [v, c]);
+    const couleur = ['match', ['coalesce', ['get', 'name:fr'], ['get', 'name']],
+      ...entrees.map(([v, c]) => [v, { fermee: '#d32f2f', sens_unique: '#ef6c00', partielle: '#f9a825', info: '#9e9e9e' }[c]]),
+      '#d32f2f'];
+    map.setPaintProperty('travaux-voies', 'line-color', couleur);
   }
   const hash = JSON.stringify([ft, fe, state.focus]);
   if (hash !== state.dernierHash) {

@@ -180,3 +180,18 @@ html, body { height: 100%; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
   display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase;
   color: #fff; border-radius: 4px; padding: 1px 6px; margin-bottom: 4px;
 }
+
+.legende-circulation {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: #666;
+  line-height: 1.9;
+}
+.legende-circulation .chip {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin: 0 2px 0 6px;
+  vertical-align: middle;
+}

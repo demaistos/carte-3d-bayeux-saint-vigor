@@ -24,6 +24,12 @@
       <label><input type="checkbox" id="toggle-evenements" checked /> <span class="dot events"></span> Événements culturels</label>
       <label><input type="checkbox" id="toggle-3d" checked /> Bâtiments 3D</label>
       <label><input type="checkbox" id="toggle-satellite" /> 🛰️ Satellite</label>
+      <p class="legende-circulation">🚗 Accessibilité des voies en travaux :
+        <span class="chip" style="background:#d32f2f"></span> fermée (2 sens) ·
+        <span class="chip" style="background:#ef6c00"></span> sens unique ·
+        <span class="chip" style="background:#f9a825"></span> circulation partielle ·
+        <span class="chip" style="background:#9e9e9e"></span> info
+      </p>
       <div class="btns">
         <button id="refresh">🔄 Rafraîchir</button>
         <button id="tout-afficher" title="Tout afficher (ignore la date et la recherche)">Tout afficher</button>
@@ -57,6 +63,6 @@
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="js/style-clair.js?v=5"></script>
-  <script src="js/app.js?v=36"></script>
+  <script src="js/app.js?v=37"></script>
 </body>
 </html>
