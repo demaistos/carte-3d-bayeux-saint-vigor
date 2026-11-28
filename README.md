@@ -46,7 +46,7 @@ Les travaux et événements fournis sont issus de sources officielles (voir cham
 ## Technique
 
 - **Carte découpée sur les deux communes** : les contours officiels (API geo.api.gouv.fr, codes INSEE 14047 et 14663) servent à découper la carte elle-même — tout l'extérieur est recouvert d'un aplat blanc uni (aucun gris, aucun effet), seules Bayeux et Saint-Vigor-le-Grand restent visibles, avec un fin liseré de limite
-- **Style graphique "ville 3D claire"** façon ArcGIS (`js/style-clair.js`) : fond blanc, bâtiments blancs extrudés en 3D, parcs vert clair, routes blanches à liseré gris, eau bleu clair, arbres en points verts
+- **Style graphique sobre "GPS"** (`js/style-clair.js`) : monochrome gris/blanc, sans verdure ni arbres — fond gris clair, bâtiments gris clair extrudés en 3D, routes blanches à liseré gris, eau bleu-gris discret ; seuls les travaux (rouge) et événements (violet) ressortent en couleur. Bascule possible en imagerie satellite (bouton 🛰️)
 - **Rendu 100 % vectoriel** (tuiles vectorielles + glyphes vectoriels, aucune image raster) : netteté type SVG à tous les zooms, overzoom possible jusqu'au zoom 19, `antialias` activé pour des arêtes de bâtiments lissées
 - **MapLibre GL JS** (CDN) + tuiles vectorielles libres **OpenFreeMap** (données © OpenStreetMap)
 - Bâtiments en **3D** par extrusion (`fill-extrusion`) à partir des hauteurs OSM, avec bascule 2D/3D

@@ -9,7 +9,7 @@
     "partie": "nef",
     "hauteur": 22,
     "base": 0,
-    "couleur": "#e9e2d2"
+    "couleur": "#e6e6e3"
    },
    "geometry": {
     "type": "Polygon",
@@ -1143,7 +1143,7 @@
     "partie": "bas-côté",
     "hauteur": 20,
     "base": 0,
-    "couleur": "#e9e2d2"
+    "couleur": "#e6e6e3"
    },
    "geometry": {
     "type": "Polygon",
@@ -1225,7 +1225,7 @@
     "partie": "tour nord",
     "hauteur": 60,
     "base": 0,
-    "couleur": "#efe8d8"
+    "couleur": "#efefed"
    },
    "geometry": {
     "type": "Polygon",
@@ -1263,7 +1263,7 @@
     "partie": "tour sud",
     "hauteur": 60,
     "base": 0,
-    "couleur": "#efe8d8"
+    "couleur": "#efefed"
    },
    "geometry": {
     "type": "Polygon",
@@ -1301,7 +1301,7 @@
     "partie": "croisée",
     "hauteur": 60,
     "base": 0,
-    "couleur": "#efe8d8"
+    "couleur": "#efefed"
    },
    "geometry": {
     "type": "Polygon",
@@ -1355,7 +1355,7 @@
     "partie": "sacristie",
     "hauteur": 15,
     "base": 0,
-    "couleur": "#e9e2d2"
+    "couleur": "#e6e6e3"
    },
    "geometry": {
     "type": "Polygon",
@@ -1585,7 +1585,7 @@
     "partie": "flèche",
     "hauteur": 76.5,
     "base": 60,
-    "couleur": "#ded4bd"
+    "couleur": "#dcdcd9"
    },
    "geometry": {
     "type": "Polygon",

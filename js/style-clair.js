@@ -34,7 +34,7 @@ window.STYLE_CLAIR = {
     },
   },
   layers: [
-    { id: 'fond', type: 'background', paint: { 'background-color': '#ffffff' } },
+    { id: 'fond', type: 'background', paint: { 'background-color': '#ececea' } },
 
     // Fond satellite (caché par défaut, activé par le bouton 🛰️)
     {
@@ -43,46 +43,40 @@ window.STYLE_CLAIR = {
       paint: { 'raster-saturation': -0.15, 'raster-brightness-max': 0.95 },
     },
 
-    // Végétation et occupation du sol (tons très clairs)
+    // Occupation du sol aplatie en gris neutre (style GPS sobre, sans verdure)
     {
       id: 'landcover', type: 'fill', source: 'osm', 'source-layer': 'landcover',
-      paint: {
-        'fill-color': ['match', ['get', 'class'],
-          ['wood', 'forest'], '#d9e9c9',
-          'grass', '#eaf3e0',
-          'sand', '#f6efdc',
-          '#f2f2ef'],
-      },
+      paint: { 'fill-color': '#e7e7e4' },
     },
     {
       id: 'landuse', type: 'fill', source: 'osm', 'source-layer': 'landuse',
-      paint: { 'fill-color': '#f5f5f2' },
+      paint: { 'fill-color': '#eaeae7' },
     },
     {
       id: 'parcs', type: 'fill', source: 'osm', 'source-layer': 'park',
-      paint: { 'fill-color': '#cde6b4' },
+      paint: { 'fill-color': '#e2e2df' },
     },
 
     // Eau
     {
       id: 'eau', type: 'fill', source: 'osm', 'source-layer': 'water',
-      paint: { 'fill-color': '#a9d2f2' },
+      paint: { 'fill-color': '#c3d6e4' },
     },
 
 
     {
       id: 'cours-eau', type: 'line', source: 'osm', 'source-layer': 'waterway',
       paint: {
-        'line-color': '#a9d2f2',
+        'line-color': '#c3d6e4',
         'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.5, 16, 2.5],
       },
     },
 
-    // Bâtiments : empreinte 2D grise + extrusion 3D blanche
+    // Bâtiments : empreinte 2D grise + extrusion 3D gris clair (style GPS)
     {
       id: 'batiments', type: 'fill', source: 'osm', 'source-layer': 'building',
       minzoom: 13, maxzoom: 14,
-      paint: { 'fill-color': '#e7e7e7' },
+      paint: { 'fill-color': '#dcdcda' },
     },
     {
       id: 'building-3d', type: 'fill-extrusion', source: 'osm', 'source-layer': 'building',
@@ -91,7 +85,7 @@ window.STYLE_CLAIR = {
       paint: {
         // Dégradé subtil selon la hauteur : les volumes hauts tirent vers le gris pour mieux lire les formes
         'fill-extrusion-color': ['interpolate', ['linear'], ['get', 'render_height'],
-          0, '#ffffff', 12, '#f7f7f5', 30, '#eeeeec', 60, '#e6e6e3'],
+          0, '#f4f4f2', 12, '#ececea', 30, '#e2e2df', 60, '#d8d8d5'],
         'fill-extrusion-height': ['get', 'render_height'],
         'fill-extrusion-base': ['get', 'render_min_height'],
         'fill-extrusion-opacity': 1,
@@ -135,6 +129,7 @@ window.STYLE_CLAIR = {
     {
       id: 'arbres', type: 'circle', source: 'osm', 'source-layer': 'poi',
       minzoom: 14,
+      layout: { visibility: 'none' }, // style GPS sobre : pas d'arbres
       filter: ['==', ['get', 'class'], 'tree'],
       paint: {
         'circle-color': '#83b56d',
@@ -146,6 +141,7 @@ window.STYLE_CLAIR = {
     {
       id: 'arbres-parcs', type: 'circle', source: 'osm', 'source-layer': 'park',
       minzoom: 14,
+      layout: { visibility: 'none' },
       filter: ['match', ['get', 'class'], ['tree', 'tree_row'], true, false],
       paint: {
         'circle-color': '#8fbc76',
