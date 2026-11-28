@@ -41,7 +41,8 @@
      "RD 613",
      "D 613"
     ],
-    "circulation": "fermee"
+    "circulation": "fermee",
+    "etendue": "voie"
    }
   },
   {
@@ -72,7 +73,8 @@
     "voies": [
      "Boulevard Winston Churchill"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -104,7 +106,8 @@
      "Rue de la Pigache",
      "Hameau de la Rivière"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -126,7 +129,8 @@
     "fin": "2026-12-18",
     "rayon": 30,
     "id": "t4",
-    "circulation": "info"
+    "circulation": "info",
+    "etendue": "voie"
    }
   },
   {
@@ -157,7 +161,8 @@
     "voies": [
      "Avenue Dubois de la Cotardière"
     ],
-    "circulation": "sens_unique"
+    "circulation": "sens_unique",
+    "etendue": "voie"
    }
   },
   {
@@ -194,7 +199,8 @@
      "Rue d'Éterville",
      "Place de Sercq"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -220,7 +226,8 @@
     "voies": [
      "Rue du Général de Dais"
     ],
-    "circulation": "info"
+    "circulation": "info",
+    "etendue": "adresse"
    }
   },
   {
@@ -246,7 +253,8 @@
     "voies": [
      "Rue de Bellefontaine"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -272,7 +280,8 @@
     "voies": [
      "Rue Pierre-François Delaunay"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -298,7 +307,8 @@
     "voies": [
      "Rue de Bellefontaine"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -324,7 +334,8 @@
     "voies": [
      "Rue de Guernesey"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -350,7 +361,8 @@
     "voies": [
      "Rue de Nesmond"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -382,7 +394,8 @@
     "voies": [
      "Avenue Yves Dubois de la Cotardière"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -408,7 +421,8 @@
     "voies": [
      "Route de Littry"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -434,7 +448,8 @@
     "voies": [
      "Rue Saint-Jean"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "adresse"
    }
   },
   {
@@ -460,7 +475,8 @@
     "voies": [
      "Rue Genas-Duhomme"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "adresse"
    }
   },
   {
@@ -492,7 +508,8 @@
     "voies": [
      "Rue Saint-Jean"
     ],
-    "circulation": "fermee"
+    "circulation": "fermee",
+    "etendue": "voie"
    }
   },
   {
@@ -518,7 +535,8 @@
     "voies": [
      "Cours des Platanes"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -544,7 +562,8 @@
     "voies": [
      "Rue du Général de Dais"
     ],
-    "circulation": "info"
+    "circulation": "info",
+    "etendue": "voie"
    }
   },
   {
@@ -570,7 +589,8 @@
     "voies": [
      "Rue Saint-Malo"
     ],
-    "circulation": "info"
+    "circulation": "info",
+    "etendue": "adresse"
    }
   },
   {
@@ -596,7 +616,8 @@
     "voies": [
      "Rue de la Résistance"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -622,7 +643,8 @@
     "voies": [
      "Chemin de la Cambette"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -646,7 +668,8 @@
     "rayon": 45,
     "ref": "AM SG2026-953",
     "voies": [],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -672,7 +695,8 @@
     "voies": [
      "Chemin Saint-Julien"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -698,7 +722,8 @@
     "voies": [
      "Route de Tilly"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -724,7 +749,8 @@
     "voies": [
      "Rue des Bouchers"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -750,7 +776,8 @@
     "voies": [
      "Rue Laitière"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "adresse"
    }
   },
   {
@@ -776,7 +803,8 @@
     "voies": [
      "Impasse Saint-Vigoret"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -802,7 +830,8 @@
     "voies": [
      "Place Saint-Patrice"
     ],
-    "circulation": "partielle"
+    "circulation": "partielle",
+    "etendue": "voie"
    }
   },
   {
@@ -828,7 +857,8 @@
     "voies": [
      "Place Charles de Gaulle"
     ],
-    "circulation": "info"
+    "circulation": "info",
+    "etendue": "voie"
    }
   },
   {
@@ -854,7 +884,8 @@
     "voies": [
      "Rue du Général de Dais"
     ],
-    "circulation": "info"
+    "circulation": "info",
+    "etendue": "adresse"
    }
   },
   {
@@ -880,7 +911,8 @@
     "voies": [
      "Avenue de la Vallée des Prés"
     ],
-    "circulation": "info"
+    "circulation": "info",
+    "etendue": "voie"
    }
   },
   {
@@ -906,7 +938,8 @@
     "voies": [
      "Rue des Cuisiniers"
     ],
-    "circulation": "info"
+    "circulation": "info",
+    "etendue": "voie"
    }
   }
  ]
