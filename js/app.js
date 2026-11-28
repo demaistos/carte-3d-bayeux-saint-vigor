@@ -48,8 +48,6 @@ map.addControl(new maplibregl.ScaleControl(), 'bottom-left');
 
 map.on('load', async () => {
   map.jumpTo({ pitch: 55, bearing: -20 });
-  // Relief 3D réel (AWS terrain tiles) — les bâtiments et monuments s'y calent
-  if (map.getSource('relief')) map.setTerrain({ source: 'relief', exaggeration: 1.0 });
 
   map.addSource('travaux', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addSource('evenements', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -469,7 +467,7 @@ document.getElementById('toggle-3d').addEventListener('change', (e) => {
   }
   map.easeTo({ pitch: e.target.checked ? 55 : 0 });
 });
-// --- Mode satellite hybride (fond imagerie + relief 3D + bâtiments, façon Apple Maps) ---
+// --- Mode satellite hybride (fond imagerie + bâtiments 3D, façon Apple Maps) ---
 document.getElementById('toggle-satellite').addEventListener('change', (e) => {
   const on = e.target.checked;
   map.setLayoutProperty('satellite', 'visibility', on ? 'visible' : 'none');

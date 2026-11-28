@@ -24,14 +24,6 @@ window.STYLE_CLAIR = {
       url: 'https://tiles.openfreemap.org/backup_planet',
       attribution: '© OpenFreeMap © OpenMapTiles | Données © OpenStreetMap',
     },
-    // Relief 3D réel : tuiles DEM terrarium gratuites d'AWS (Open Data), maxzoom 15
-    relief: {
-      type: 'raster-dem',
-      tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
-      tileSize: 256,
-      maxzoom: 15,
-      attribution: 'Relief : © AWS Open Data (SRTM, MERIT, etc.)',
-    },
     // Imagerie satellite gratuite (mode hybride façon Apple Maps), activée par le bouton 🛰️
     satellite: {
       type: 'raster',
@@ -77,16 +69,7 @@ window.STYLE_CLAIR = {
       paint: { 'fill-color': '#a9d2f2' },
     },
 
-    // Relief ombré (hillshade sur le modèle numérique de terrain AWS, ajouté dans app.js)
-    {
-      id: 'relief-ombre', type: 'hillshade', source: 'relief',
-      paint: {
-        'hillshade-illumination-anchor': 'viewport',
-        'hillshade-shadow-color': 'rgba(60, 60, 70, 0.10)',
-        'hillshade-highlight-color': 'rgba(255, 255, 255, 0.18)',
-        'hillshade-accent-color': 'rgba(40, 40, 50, 0.07)',
-      },
-    },
+
     {
       id: 'cours-eau', type: 'line', source: 'osm', 'source-layer': 'waterway',
       paint: {
