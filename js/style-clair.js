@@ -72,11 +72,14 @@ window.STYLE_CLAIR = {
       },
     },
 
-    // Bâtiments : empreinte 2D grise + extrusion 3D gris clair (style GPS)
+    // Bâtiments : empreinte 2D grise (fondu 14→15) + extrusion 3D (fondu inverse) — LOD
     {
       id: 'batiments', type: 'fill', source: 'osm', 'source-layer': 'building',
-      minzoom: 13, maxzoom: 14,
-      paint: { 'fill-color': '#dcdcda' },
+      minzoom: 13, maxzoom: 15,
+      paint: {
+        'fill-color': '#dcdcda',
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 14, 1, 15, 0],
+      },
     },
     {
       id: 'building-3d', type: 'fill-extrusion', source: 'osm', 'source-layer': 'building',
@@ -88,7 +91,8 @@ window.STYLE_CLAIR = {
           0, '#f4f4f2', 12, '#ececea', 30, '#e2e2df', 60, '#d8d8d5'],
         'fill-extrusion-height': ['get', 'render_height'],
         'fill-extrusion-base': ['get', 'render_min_height'],
-        'fill-extrusion-opacity': 1,
+        // LOD : les extrusions apparaissent en fondu entre z14 et z15 (moins de géométrie aux zooms lointains)
+        'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 14, 0, 15, 1],
       },
     },
 

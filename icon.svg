@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#1a3d7c"/>
+  <!-- cathédrale stylisée -->
+  <g fill="#ffffff">
+    <rect x="196" y="220" width="120" height="180" rx="6"/>
+    <rect x="150" y="160" width="52" height="240" rx="6"/>
+    <rect x="310" y="160" width="52" height="240" rx="6"/>
+    <polygon points="176,80 150,160 202,160"/>
+    <polygon points="336,80 310,160 362,160"/>
+    <polygon points="256,120 236,220 276,220"/>
+    <rect x="236" y="330" width="40" height="70" rx="20" fill="#1a3d7c"/>
+  </g>
+  <!-- point travaux -->
+  <circle cx="392" cy="392" r="52" fill="#d32f2f" stroke="#ffffff" stroke-width="10"/>
+  <rect x="382" y="362" width="20" height="42" rx="4" fill="#ffffff"/>
+  <circle cx="392" cy="416" r="7" fill="#ffffff"/>
+</svg>

@@ -1,0 +1,21 @@
+name: Validation des données et tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  valider:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Valider les GeoJSON
+        run: node scripts/validate-data.mjs
+      - name: Tests unitaires de la logique
+        run: node --test tests/commun.test.mjs
+      - name: Test de fumée de l'application (stubs DOM/MapLibre)
+        run: node tests/smoke-app.mjs

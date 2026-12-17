@@ -130,7 +130,7 @@
     "rayon": 30,
     "id": "t4",
     "circulation": "info",
-    "etendue": "voie"
+    "etendue": "adresse"
    }
   },
   {
@@ -661,13 +661,15 @@
     "id": "a17",
     "titre": "Montage spectacle « La Cathédrale de Guillaume »",
     "statut": "partielle",
-    "description": "Montage du spectacle à la cathédrale les 12 et 13 décembre 2026. — Réf. AM SG2026-953. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+    "description": "Montage du spectacle à la cathédrale les 12 et 13 décembre 2026 ; la rue Lambert-Leforestier est fermée à la circulation pendant le montage et les soirs de spectacle (fiche « Marché de Noël », bayeux.fr). — Réf. AM SG2026-953. Source : https://www.bayeux.fr/fr/arretes-municipaux",
     "lieu": "Bayeux, cathédrale Notre-Dame",
     "debut": "2026-12-12",
     "fin": "2026-12-13",
     "rayon": 45,
     "ref": "AM SG2026-953",
-    "voies": [],
+    "voies": [
+     "Rue Léonard-Lambert Leforestier"
+    ],
     "circulation": "partielle",
     "etendue": "voie"
    }
@@ -939,6 +941,117 @@
      "Rue des Cuisiniers"
     ],
     "circulation": "info",
+    "etendue": "voie"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "t7",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.705667,
+     49.278128
+    ]
+   },
+   "properties": {
+    "id": "t7",
+    "titre": "Fermeture rue Saint-Malo — sécurisation du centre-ville (Noël)",
+    "statut": "fermee",
+    "description": "Fermeture de la rue Saint-Malo pendant les animations de Noël : samedis 12 et 19 décembre 2026 de 14h à 19h, dimanches 13 et 20 décembre 2026 de 10h à 19h. Source : bayeux.fr, page « Un Noël à Bayeux » (consultée le 17/12/2026).",
+    "lieu": "Bayeux, rue Saint-Malo",
+    "debut": "2026-12-12",
+    "fin": "2026-12-20",
+    "dates": [
+     "2026-12-12",
+     "2026-12-13",
+     "2026-12-19",
+     "2026-12-20"
+    ],
+    "horaires": "Sam. 12 et 19/12 de 14h à 19h · dim. 13 et 20/12 de 10h à 19h",
+    "rayon": 30,
+    "ref": "bayeux.fr — Un Noël à Bayeux",
+    "voies": [
+     "Rue Saint-Malo"
+    ],
+    "circulation": "fermee",
+    "etendue": "voie"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "t8",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.702667,
+     49.27727
+    ]
+   },
+   "properties": {
+    "id": "t8",
+    "titre": "Fermeture rue Saint-Martin — sécurisation du centre-ville (Noël)",
+    "statut": "fermee",
+    "description": "Fermeture de la rue Saint-Martin pendant les animations de Noël : samedis 12 et 19 décembre 2026 de 14h à 19h, dimanches 13 et 20 décembre 2026 de 10h à 19h. Source : bayeux.fr, page « Un Noël à Bayeux » (consultée le 17/12/2026).",
+    "lieu": "Bayeux, rue Saint-Martin",
+    "debut": "2026-12-12",
+    "fin": "2026-12-20",
+    "dates": [
+     "2026-12-12",
+     "2026-12-13",
+     "2026-12-19",
+     "2026-12-20"
+    ],
+    "horaires": "Sam. 12 et 19/12 de 14h à 19h · dim. 13 et 20/12 de 10h à 19h",
+    "rayon": 30,
+    "ref": "bayeux.fr — Un Noël à Bayeux",
+    "voies": [
+     "Rue Saint-Martin"
+    ],
+    "circulation": "fermee",
+    "etendue": "voie"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "t9",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.70383,
+     49.275323
+    ]
+   },
+   "properties": {
+    "id": "t9",
+    "titre": "Fermeture rue Lambert-Leforestier — marché de Noël et soirs de spectacle",
+    "statut": "fermee",
+    "description": "Fermeture de la rue Léonard-Lambert Leforestier chaque jour du marché de Noël (11 au 23 décembre 2026), une heure avant l'ouverture et jusqu'à une heure après la fermeture ; la rue est également fermée les soirs de spectacle à la cathédrale. Source : bayeux.fr, fiche agenda « Marché de Noël » (consultée le 17/12/2026).",
+    "lieu": "Bayeux, rue Léonard-Lambert Leforestier",
+    "debut": "2026-12-11",
+    "fin": "2026-12-23",
+    "dates": [
+     "2026-12-11",
+     "2026-12-12",
+     "2026-12-13",
+     "2026-12-14",
+     "2026-12-15",
+     "2026-12-16",
+     "2026-12-17",
+     "2026-12-18",
+     "2026-12-19",
+     "2026-12-20",
+     "2026-12-21",
+     "2026-12-22",
+     "2026-12-23"
+    ],
+    "horaires": "Chaque jour de marché, 1 h avant l'ouverture jusqu'à 1 h après la fermeture ; aussi les soirs de spectacle à la cathédrale",
+    "rayon": 30,
+    "ref": "bayeux.fr — Marché de Noël",
+    "voies": [
+     "Rue Léonard-Lambert Leforestier"
+    ],
+    "circulation": "fermee",
     "etendue": "voie"
    }
   }

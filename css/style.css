@@ -195,3 +195,143 @@ html, body { height: 100%; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
   margin: 0 2px 0 6px;
   vertical-align: middle;
 }
+
+/* --- Bandeau d'erreur (données non rafraîchies) --- */
+.bandeau-erreur {
+  background: #fff3cd;
+  color: #664d03;
+  border: 1px solid #ffecb5;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+
+/* --- Boutons d'export --- */
+.btns.exports button { background: #4a6741; font-size: 11px; padding: 5px 4px; }
+.btns.exports button:hover { filter: brightness(1.15); }
+
+/* --- Bouton fiche détaillée sur les items de liste --- */
+.carte-item { position: relative; }
+.btn-fiche {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border: none;
+  background: transparent;
+  color: #1a3d7c;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.btn-fiche:hover { background: #e8eefb; }
+
+/* --- Accessibilité : focus visible clavier --- */
+.carte-item:focus-visible, .cal-jour:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2px solid #1a3d7c;
+  outline-offset: 2px;
+}
+
+/* --- Modale fiche détaillée --- */
+#modale { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; }
+#modale.hidden { display: none; }
+.modale-fond { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.45); }
+.modale-boite {
+  position: relative;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  max-width: 440px;
+  width: calc(100% - 32px);
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 18px;
+  font-size: 13px;
+}
+.modale-boite h3 { font-size: 16px; margin: 4px 0 8px; }
+.modale-boite p { margin: 6px 0; line-height: 1.45; }
+#modale-fermer {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: none;
+  background: #f0f0f0;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-size: 13px;
+}
+#modale-fermer:hover { background: #e0e0e0; }
+.modale-actions { margin-top: 12px; }
+.modale-actions button {
+  background: #1a3d7c;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 14px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* --- Bouton repli du panneau (mobile uniquement) --- */
+#panel-toggle {
+  display: none;
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 30;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 10px;
+  background: #1a3d7c;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* --- Responsive mobile : panneau en bottom-sheet repliable --- */
+@media (max-width: 768px) {
+  #panel-toggle { display: block; }
+  #panel {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    max-height: 55vh;
+    border-radius: 14px 14px 0 0;
+    transition: transform 0.25s ease;
+  }
+  #panel.replie { transform: translateY(calc(100% - 52px)); }
+  .modale-boite { max-height: 70vh; }
+}
+
+/* --- Mode sombre (v1 : UI sombre + filtre CSS sur le canvas vectoriel) --- */
+body.sombre #panel { background: rgba(28, 28, 32, 0.97); color: #e8e8e8; }
+body.sombre #panel h1 { color: #9db8e8; }
+body.sombre .subtitle, body.sombre .carte-item .detail, body.sombre .legende-circulation { color: #b0b0b8; }
+body.sombre .maj { color: #7fbf7f; }
+body.sombre #recherche { background: #26262c; color: #eee; border-color: #444; }
+body.sombre .carte-item { background: #26262c; border-color: #3a3a42; color: #e8e8e8; }
+body.sombre .carte-item:hover { background: #2e3a52; }
+body.sombre .tab { background: #26262c; color: #ddd; border-color: #444; }
+body.sombre .tab.active { background: #3d5a99; border-color: #3d5a99; }
+body.sombre .cal-jour { background: #26262c; color: #ddd; }
+body.sombre .cal-jour:hover { background: #2e3a52; }
+body.sombre .cal-jour.selectionne { background: #3d5a99; }
+body.sombre .cal-head button { background: #26262c; color: #ddd; border-color: #444; }
+body.sombre .filtre-actif { background: #2e3a52; color: #cdd9f0; }
+body.sombre .bandeau-erreur { background: #4a3f1a; color: #f0dfa0; border-color: #6b5d24; }
+body.sombre .modale-boite { background: #1c1c20; color: #e8e8e8; }
+body.sombre #modale-fermer { background: #2e2e34; color: #eee; }
+body.sombre .btn-fiche { color: #9db8e8; }
+body.sombre .btn-fiche:hover { background: #2e3a52; }
+/* Canvas vectoriel inversé (couleurs travaux/événements préservées par hue-rotate) ;
+   pas appliqué en mode satellite pour ne pas négativer l'imagerie. */
+body.sombre:not(.sombre-satellite) #map canvas {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.92);
+}

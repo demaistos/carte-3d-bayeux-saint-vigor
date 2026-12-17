@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-17T19:46:58.710Z",
+  "dossier": "20261217-2046",
+  "fichiers": {
+    "evenements.geojson": {
+      "features": 9
+    },
+    "monuments.geojson": {
+      "features": 7
+    },
+    "travaux.geojson": {
+      "features": 36
+    }
+  }
+}

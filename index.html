@@ -4,26 +4,37 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Carte 3D — Bayeux &amp; Saint-Vigor-le-Grand (travaux &amp; événements en temps réel)</title>
-  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <meta name="description" content="Carte 3D temps réel des travaux et événements de Bayeux et Saint-Vigor-le-Grand : rues fermées, circulation aménagée, animations." />
+  <meta name="theme-color" content="#1a3d7c" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link href="vendor/maplibre/maplibre-gl.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=6" />
 </head>
 <body>
-  <div id="map"></div>
+  <div id="map" role="application" aria-label="Carte interactive 3D de Bayeux et Saint-Vigor-le-Grand"></div>
 
-  <aside id="panel">
+  <button id="panel-toggle" aria-label="Afficher ou masquer le panneau" aria-expanded="true">☰</button>
+
+  <aside id="panel" aria-label="Panneau de contrôle">
     <header>
       <h1>Bayeux · Saint-Vigor-le-Grand</h1>
       <p class="subtitle">Carte 3D — travaux &amp; événements en temps réel</p>
-      <p class="maj">Dernière mise à jour : <span id="maj">—</span></p>
+      <p class="maj">Dernière mise à jour : <span id="maj" aria-live="polite">—</span></p>
     </header>
 
-    <input id="recherche" type="search" placeholder="🔍 Rechercher une rue, une place, un événement…" />
+    <p id="bandeau-erreur" class="bandeau-erreur hidden" role="alert"></p>
+
+    <input id="recherche" type="search" aria-label="Rechercher une rue, une place, un événement"
+           placeholder="🔍 Rechercher une rue, une place, un événement…" />
 
     <div class="controls">
       <label><input type="checkbox" id="toggle-travaux" checked /> <span class="dot travaux"></span> Travaux / rues fermées</label>
       <label><input type="checkbox" id="toggle-evenements" checked /> <span class="dot events"></span> Événements culturels</label>
       <label><input type="checkbox" id="toggle-3d" checked /> Bâtiments 3D</label>
       <label><input type="checkbox" id="toggle-satellite" /> 🛰️ Satellite</label>
+      <label><input type="checkbox" id="toggle-sombre" /> 🌙 Mode sombre</label>
+      <label><input type="checkbox" id="toggle-notif" /> 🔔 Notifier les nouveautés</label>
       <p class="legende-circulation">🚗 Accessibilité des voies en travaux :
         <span class="chip" style="background:#d32f2f"></span> fermée (2 sens) ·
         <span class="chip" style="background:#ef6c00"></span> sens unique ·
@@ -31,28 +42,34 @@
         <span class="chip" style="background:#9e9e9e"></span> info
       </p>
       <div class="btns">
-        <button id="refresh">🔄 Rafraîchir</button>
+        <button id="refresh" aria-label="Rafraîchir les données">🔄 Rafraîchir</button>
         <button id="tout-afficher" title="Tout afficher (ignore la date et la recherche)">Tout afficher</button>
+      </div>
+      <div class="btns exports" role="group" aria-label="Exporter les éléments affichés">
+        <button id="export-geojson" title="Exporter les éléments affichés en GeoJSON">📤 GeoJSON</button>
+        <button id="export-csv" title="Exporter en CSV (Excel)">📊 CSV</button>
+        <button id="export-ics" title="Exporter en calendrier iCal (.ics)">📅 iCal</button>
+        <button id="export-png" title="Exporter une image PNG de la carte">🖼️ PNG</button>
       </div>
     </div>
 
-    <nav class="tabs">
+    <nav class="tabs" aria-label="Onglets">
       <button class="tab active" data-tab="travaux">🚧 Travaux (<span id="count-travaux">0</span>)</button>
       <button class="tab" data-tab="evenements">🎭 Événements (<span id="count-evenements">0</span>)</button>
       <button class="tab" data-tab="calendrier">📅 Calendrier</button>
     </nav>
 
-    <p id="filtre-actif" class="filtre-actif hidden"></p>
+    <p id="filtre-actif" class="filtre-actif hidden" aria-live="polite"></p>
 
     <ul id="liste-travaux" class="liste"></ul>
     <ul id="liste-evenements" class="liste hidden"></ul>
     <div id="liste-calendrier" class="hidden">
       <div class="cal-head">
-        <button id="cal-prec">‹</button>
+        <button id="cal-prec" aria-label="Mois précédent">‹</button>
         <strong id="cal-titre"></strong>
-        <button id="cal-suiv">›</button>
+        <button id="cal-suiv" aria-label="Mois suivant">›</button>
       </div>
-      <div class="cal-jours">
+      <div class="cal-jours" aria-hidden="true">
         <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
       </div>
       <div id="cal-grille" class="cal-grille"></div>
@@ -61,8 +78,16 @@
     </div>
   </aside>
 
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="js/style-clair.js?v=5"></script>
-  <script src="js/app.js?v=44"></script>
+  <div id="modale" class="hidden" role="dialog" aria-modal="true" aria-label="Fiche détaillée">
+    <div id="modale-fond" class="modale-fond"></div>
+    <div class="modale-boite">
+      <button id="modale-fermer" aria-label="Fermer la fiche">✕</button>
+      <div id="modale-contenu"></div>
+    </div>
+  </div>
+
+  <script src="vendor/maplibre/maplibre-gl.js"></script>
+  <script src="js/style-clair.js?v=6"></script>
+  <script type="module" src="js/app.js?v=45"></script>
 </body>
 </html>

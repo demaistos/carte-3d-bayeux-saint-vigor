@@ -1,0 +1,19 @@
+{
+  "name": "Carte 3D — Bayeux & Saint-Vigor-le-Grand",
+  "short_name": "Bayeux 3D",
+  "description": "Travaux et événements en temps réel sur Bayeux et Saint-Vigor-le-Grand.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#ececea",
+  "theme_color": "#1a3d7c",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
