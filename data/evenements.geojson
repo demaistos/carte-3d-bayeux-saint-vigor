@@ -8,19 +8,19 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -0.707202,
-     49.276159
+     -0.70297,
+     49.27574
     ]
    },
    "properties": {
+    "id": "e1",
     "titre": "Marché de Noël",
-    "description": "Chalets, vin chaud et artisans sur toute la place Charles de Gaulle.",
-    "lieu": "Bayeux, place Charles de Gaulle",
-    "horaires": "Tous les jours 10h – 19h",
-    "debut": "2026-11-28",
-    "fin": "2027-01-02",
-    "rayon": 70,
-    "id": "e1"
+    "description": "Plus de 40 exposants (artisans d'art, producteurs locaux) sous l'arbre de la Liberté illuminé, au pied de la cathédrale. Mini-ferme et chalet du Père Noël (lettres jusqu'au 21 décembre). Rue Lambert-Leforestier fermée à la circulation chaque jour de marché. Source : bayeux.fr, fiche agenda « Marché de Noël » (consultée le 17/12/2026).",
+    "lieu": "Bayeux, place de la Liberté (arbre de la Liberté)",
+    "horaires": "Tous les jours du 11 au 23 décembre 2026",
+    "debut": "2026-12-11",
+    "fin": "2026-12-23",
+    "rayon": 60
    }
   },
   {
@@ -29,19 +29,19 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -0.7023479,
-     49.278114
+     -0.703428,
+     49.275575
     ]
    },
    "properties": {
-    "titre": "Visite commentée de la Tapisserie de Bayeux",
-    "description": "Visite guidée gratuite de la célèbre tapisserie du XIe siècle.",
-    "lieu": "Bayeux, Centre Guillaume le Conquérant, 13 bis rue des Bouchers",
-    "horaires": "Tous les jours à 14h30 et 16h",
-    "debut": "2026-11-27",
-    "fin": "2027-12-31",
-    "rayon": 25,
-    "id": "e2"
+    "id": "e2",
+    "titre": "Lancement du nouvel éclairage permanent de la cathédrale",
+    "description": "Inauguration officielle du nouvel éclairage permanent de la cathédrale Notre-Dame, à l'occasion du Millénaire de la naissance de Guillaume le Conquérant. Source : bayeux.fr, fiche agenda (consultée le 17/12/2026).",
+    "lieu": "Bayeux, cathédrale Notre-Dame (rue Lambert-Leforestier)",
+    "horaires": "Jeudi 17 décembre 2026 à 19h45",
+    "debut": "2026-12-17",
+    "fin": "2026-12-17",
+    "rayon": 45
    }
   },
   {
@@ -50,19 +50,19 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -0.7037,
-     49.2756
+     -0.703428,
+     49.275575
     ]
    },
    "properties": {
-    "titre": "Spectacle « La Cathédrale de Guillaume »",
-    "description": "Spectacle son et lumière à la cathédrale — montage les 12-13 déc. (AM SG2026-953). Source : arrêtés municipaux Bayeux (AM SG2026-954).",
+    "id": "e3",
+    "titre": "Concert « Un Noël anglais » — chœur d'Eton College",
+    "description": "Concert de chants de Noël interprété par le chœur de l'école britannique Eton College, dans le cadre exceptionnel de la cathédrale de Bayeux. Entrée libre. Source : bayeux.fr, fiche agenda (consultée le 17/12/2026).",
     "lieu": "Bayeux, cathédrale Notre-Dame",
-    "horaires": "Du 17 décembre 2026 au 1er janvier 2027",
-    "debut": "2026-12-17",
-    "fin": "2027-01-01",
-    "rayon": 45,
-    "id": "e3"
+    "horaires": "Vendredi 18 décembre 2026 à 17h",
+    "debut": "2026-12-18",
+    "fin": "2026-12-18",
+    "rayon": 45
    }
   },
   {
@@ -71,19 +71,19 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -0.6819731,
-     49.2854234
+     -0.702642,
+     49.276147
     ]
    },
    "properties": {
-    "titre": "Marché de Noël de la MDJ",
-    "description": "Idées cadeaux et créations artisanales. Source : saintvigorlegrand.fr.",
-    "lieu": "Saint-Vigor-le-Grand, Espace Odyssée, 28 rue Saint-Sulpice",
-    "horaires": "Dimanche 6 décembre 2026",
-    "debut": "2026-12-06",
-    "fin": "2026-12-06",
-    "rayon": 30,
-    "id": "e4"
+    "id": "e4",
+    "titre": "Les Galopades de Noël",
+    "description": "Course conviviale, non compétitive et déguisée. Parcours : 800 m « Les Lutins » (6-8 ans, départ 19h), 1,4 km « Les Elfes » (9-10 ans, 19h15), 2 km « Les Rennes » (11-14 ans, 19h40), 2,5 km « La Marche » (tout âge, 18h30), 5 km « Les Galopades » (dès 15 ans, 20h). 5 € par adulte dont 2 € reversés au CDH14 (handisport du Calvados) ; gratuit pour les courses enfants. Concours de déguisements, animations des commerçants sur le parcours. Source : bayeux.fr, fiche agenda « Les galopades de Noël » (consultée le 17/12/2026).",
+    "lieu": "Bayeux, parvis de l'Hôtel de Ville (rue Larcher)",
+    "horaires": "Vendredi 18 décembre 2026 — départs de 18h30 à 20h selon les parcours",
+    "debut": "2026-12-18",
+    "fin": "2026-12-18",
+    "rayon": 50
    }
   },
   {
@@ -92,19 +92,19 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -0.7148,
-     49.2747
+     -0.713874,
+     49.274114
     ]
    },
    "properties": {
-    "titre": "Exposition « Mémoires de la Libération »",
-    "description": "Photos et objets d'époque sur le débarquement et la libération de Bayeux.",
+    "id": "e5",
+    "titre": "Café Geek spécial Noël",
+    "description": "Partage de coups de cœur et idées cadeaux avant les fêtes, quiz culture pop. Public adulte dès 16 ans, réservation conseillée. Source : les7lieux.fr / bayeux.fr (consulté le 17/12/2026).",
     "lieu": "Bayeux, médiathèque Les 7 Lieux, boulevard Fabian Ware",
-    "horaires": "Mercredi et samedi 14h – 18h",
-    "debut": "2026-11-27",
-    "fin": "2027-04-30",
-    "rayon": 30,
-    "id": "e5"
+    "horaires": "Vendredi 18 décembre 2026 à 19h (durée 3 h)",
+    "debut": "2026-12-18",
+    "fin": "2026-12-18",
+    "rayon": 30
    }
   },
   {
@@ -113,19 +113,19 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -0.6881,
-     49.2794
+     -0.713431,
+     49.282888
     ]
    },
    "properties": {
-    "titre": "Visite du clocher de Saint-Vigor",
-    "description": "Montée du clocher de l'église Saint-Vigor (visite guidée, sur réservation).",
-    "lieu": "Saint-Vigor-le-Grand, église Saint-Vigor",
-    "horaires": "Dimanche 29 novembre 2026, 15h",
-    "debut": "2026-11-29",
-    "fin": "2026-11-29",
-    "rayon": 30,
-    "id": "e6"
+    "id": "e6",
+    "titre": "Feu d'artifice du Millénaire",
+    "description": "Feu d'artifice tiré depuis le site de la Grenouillère, près du camping municipal, pour le coup d'envoi des festivités du Millénaire de la naissance de Guillaume le Conquérant (Millenium 2027). Source : bayeux.fr (agenda : « Bayeux, boulevard d'Eindhoven ») / Bayeux Bessin Tourisme (consultés le 17/12/2026).",
+    "lieu": "Bayeux, boulevard d'Eindhoven (site de la Grenouillère)",
+    "horaires": "Samedi 19 décembre 2026 à 20h30",
+    "debut": "2026-12-19",
+    "fin": "2026-12-19",
+    "rayon": 100
    }
   },
   {
@@ -134,19 +134,19 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -0.707202,
-     49.276159
+     -0.703428,
+     49.275575
     ]
    },
    "properties": {
     "id": "e7",
-    "titre": "Feu d'artifice",
-    "description": "Feu d'artifice du samedi 19 décembre 2026 (AM SG2026-929). Source : arrêtés municipaux Bayeux.",
-    "lieu": "Bayeux, place Charles de Gaulle",
-    "horaires": "Samedi 19 décembre 2026, soirée",
+    "titre": "« La Cathédrale de Guillaume : Au fil du temps » — nouveau son et lumière",
+    "description": "Nouveau format du spectacle hivernal de l'office de tourisme de Bayeux Intercom : déambulation à travers trois sites — cour de l'Hôtel du Doyen, devant la maison Adam et Ève, et dans la cathédrale — entre bal surprenant, théâtre vivant et installation verre et lumière. Accès libre et sans réservation. Source : bayeux.fr, fiche agenda (consultée le 17/12/2026).",
+    "lieu": "Bayeux, cathédrale Notre-Dame, cour de l'Hôtel du Doyen et maison Adam et Ève",
+    "horaires": "Tous les soirs en boucle de 18h à 21h, sauf 24, 25, 31 décembre et 1er janvier",
     "debut": "2026-12-19",
-    "fin": "2026-12-19",
-    "rayon": 80
+    "fin": "2027-01-02",
+    "rayon": 60
    }
   },
   {
@@ -155,19 +155,19 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -0.696,
-     49.2755
+     -0.703546,
+     49.275117
     ]
    },
    "properties": {
     "id": "e8",
-    "titre": "Crèche vivante — déambulation du Catéchisme",
-    "description": "Procession et déambulation des enfants du Catéchisme pour une crèche vivante le jeudi 17 décembre 2026 (AM SG2026-936).",
-    "lieu": "Bayeux, centre-ville (départ rue Saint-Jean)",
-    "horaires": "Jeudi 17 décembre 2026",
+    "titre": "Exposition « De lin et de laine : immersion au cœur de la Tapisserie de Bayeux »",
+    "description": "Troisième et dernier volet de l'exposition triptyque sur la longue histoire de la conservation de la Tapisserie de Bayeux : projection audiovisuelle monumentale dans un couloir de 21 m de long, récit de la conquête de l'Angleterre, couleurs d'origine et gestes de broderie, plus espace de maquettes du futur musée de la Tapisserie. Tarifs : adulte 7 €, réduit 5,50 €, -18 ans 4 €, gratuit -10 ans. Source : bayeux.fr, fiche agenda (consultée le 17/12/2026).",
+    "lieu": "Bayeux, Hôtel du Doyen, 11 rue Lambert-Leforestier",
+    "horaires": "Tous les jours de 11h à 18h (dernière admission à 17h15)",
     "debut": "2026-12-17",
-    "fin": "2026-12-17",
-    "rayon": 30
+    "fin": "2027-09-19",
+    "rayon": 25
    }
   },
   {
@@ -176,19 +176,19 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     -0.6881,
-     49.2794
+     -0.703232,
+     49.276837
     ]
    },
    "properties": {
-    "titre": "Concert caritatif au profit du Téléthon",
-    "description": "Concert à l’église Saint-Vigor-le-Grand (annonce mairie du 27/11/2026).",
-    "lieu": "Saint-Vigor-le-Grand, église Saint-Vigor",
-    "horaires": "Dimanche 29 novembre 2026, 16h",
-    "debut": "2026-11-29",
-    "fin": "2026-11-29",
-    "rayon": 30,
-    "id": "e9"
+    "id": "e9",
+    "titre": "Exposition « Si l'abri de ta nuit est peu sûr » — Zélie Nguyen",
+    "description": "Exposition personnelle de Zélie Nguyen au Radar, espace d'art actuel (huiles sur bois entre enluminure médiévale, miniature persane et surréalisme), avec le concours de la Galerie By Lara Sheldon, pour ouvrir la saison consacrée au millénaire de la naissance de Guillaume le Conquérant. Entrée libre. Source : bayeux.fr, fiche agenda (consultée le 17/12/2026).",
+    "lieu": "Bayeux, Le Radar, 24 rue des Cuisiniers",
+    "horaires": "Mercredi au dimanche 14h30-18h30, samedi 11h-13h et 14h-19h",
+    "debut": "2026-11-21",
+    "fin": "2027-01-03",
+    "rayon": 25
    }
   }
  ]
