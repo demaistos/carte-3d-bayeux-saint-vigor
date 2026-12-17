@@ -1,0 +1,34 @@
+name: Export automatique des événements (agenda bayeux.fr)
+
+on:
+  schedule:
+    # Tous les lundis à 6h00 UTC
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  exporter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Régénérer data/evenements.geojson depuis l'agenda
+        run: node scripts/export-evenements.mjs
+      - name: Valider les données régénérées
+        run: node scripts/validate-data.mjs
+      - name: Commit et push si changements
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/evenements.geojson data/export-rapport.txt
+          if git diff --cached --quiet; then
+            echo "Aucun changement."
+          else
+            git commit -m "Export auto des événements depuis l'agenda bayeux.fr"
+            git push
+          fi
