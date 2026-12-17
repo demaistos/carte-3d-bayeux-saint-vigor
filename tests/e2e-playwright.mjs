@@ -6,18 +6,21 @@
  * - Répète le chargement sur le site public GitHub Pages
  * - Sauvegarde des captures dans verification/ pour inspection visuelle
  * Code de sortie 1 si une assertion échoue ou si une erreur JS survient. */
-import { chromium } from 'playwright-core';
+import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const RACINE = path.resolve(import.meta.dirname, '..');
-const SHOTS = path.join(RACINE, 'verification');
+const SHOTS = process.env.E2E_SHOTS || path.join(RACINE, 'verification');
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const argUrl = process.argv.find(a => a.startsWith('--url='));
-const URL_LOCALE = argUrl ? argUrl.slice(6) : 'http://localhost:8080/';
+const URL_LOCALE = process.env.E2E_URL || (argUrl ? argUrl.slice(6) : 'http://localhost:8080/');
 const URL_PUBLIQUE = 'https://demaistos.github.io/carte-3d-bayeux-saint-vigor/';
-const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const SKIP_PUBLIC = process.env.E2E_SKIP_PUBLIC === '1';
+// Chrome système sous Windows ; dans le conteneur, Chromium embarqué par Playwright
+const CHROME_PATH = process.env.CHROME_PATH
+  || (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : undefined);
 
 const resultats = [];
 const ok = (nom, detail = '') => { resultats.push({ nom, statut: 'OK', detail }); console.log(`  ✅ ${nom}${detail ? ' — ' + detail : ''}`); };
@@ -30,7 +33,7 @@ function assert(nom, condition, detail = '') {
 }
 
 const browser = await chromium.launch({
-  executablePath: CHROME,
+  ...(CHROME_PATH ? { executablePath: CHROME_PATH } : {}),
   headless: true,
   args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--no-sandbox'],
 });
@@ -200,6 +203,7 @@ console.log(`\n=== A. ${URL_LOCALE} — chargement et interactions ===`);
 }
 
 /* ================= Scénario B : site public GitHub Pages ================= */
+if (!SKIP_PUBLIC) {
 console.log(`\n=== B. ${URL_PUBLIQUE} — site public ===`);
 {
   const { context, page, journal } = await nouvelleSession();
@@ -229,6 +233,7 @@ console.log(`\n=== B. ${URL_PUBLIQUE} — site public ===`);
     await context.close();
   }
 }
+} // fin du scénario public (si non skippé)
 
 await browser.close();
 

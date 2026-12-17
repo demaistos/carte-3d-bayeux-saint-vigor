@@ -1,0 +1,14 @@
+# docker compose up -d --build   → carte sur http://localhost:8090
+# docker compose exec carte npm test        → tests unitaires + smoke + validation
+# docker compose exec carte npm run test:e2e → E2E Playwright (captures dans ./verification)
+services:
+  carte:
+    build: .
+    image: carte-bayeux:local
+    container_name: carte-bayeux
+    ports:
+      - "8090:8080"
+    volumes:
+      # les captures E2E écrites dans le conteneur atterrissent sur l'hôte
+      - ./verification:/app/verification
+    restart: unless-stopped

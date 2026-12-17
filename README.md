@@ -17,6 +17,23 @@ node server.js
 Le serveur statique (zéro dépendance) sert les fichiers avec **ETag** :
 le navigateur ne retélécharge que ce qui a changé (réponses 304).
 
+## Version conteneur (tout-en-un : app + données + tests + Chromium)
+
+```bash
+docker compose up -d --build     # build + démarrage
+# → carte sur http://localhost:8090
+
+docker compose exec carte npm test           # unitaires + smoke + validation GeoJSON
+docker compose exec carte npm run test:e2e   # E2E Playwright dans le conteneur
+                                             # (Chromium embarqué, captures → ./verification)
+```
+
+Équivalent sans compose : `docker build -t carte-bayeux .` puis
+`docker run -d -p 8090:8080 --name carte-bayeux carte-bayeux`.
+L'image (`Dockerfile`, base `node:22-bookworm`) contient l'application, les
+données, les scripts et Playwright avec son Chromium — les tests tournent
+donc entièrement dans le conteneur.
+
 ## Fonctionnement du temps réel
 
 La page interroge `data/travaux.geojson` et `data/evenements.geojson` toutes les
