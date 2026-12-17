@@ -1,67 +1,154 @@
 # Carte 3D — Bayeux & Saint-Vigor-le-Grand
 
-Carte web 3D (style Google Maps) des communes de **Bayeux** et **Saint-Vigor-le-Grand**,
-avec affichage en temps réel :
+Carte web 3D (style GPS sobre) des communes de **Bayeux** et **Saint-Vigor-le-Grand**,
+avec affichage en temps réel des **travaux** (rues fermées, circulation aménagée,
+chantiers) et des **événements** (concerts, marchés, expositions).
 
-- 🚧 **Travaux** : rues fermées, circulation partielle, chantiers (lignes rouges sur les rues, points sur les places)
-- 🎭 **Événements culturels** : concerts, marchés, expositions (points violets)
+**🌐 Version publique : https://demaistos.github.io/carte-3d-bayeux-saint-vigor/**
+(déployée automatiquement depuis la branche `demaistos/scallop` via GitHub Pages)
 
-## Lancer la carte
+## Lancer la carte en local
 
 ```bash
 node server.js
 # puis ouvrir http://localhost:8080
 ```
 
-Ou avec n'importe quel serveur statique (`python -m http.server`, `npx serve`, etc.).
+Le serveur statique (zéro dépendance) sert les fichiers avec **ETag** :
+le navigateur ne retélécharge que ce qui a changé (réponses 304).
 
 ## Fonctionnement du temps réel
 
-La page interroge toutes les **5 secondes** :
+La page interroge `data/travaux.geojson` et `data/evenements.geojson` toutes les
+**5 secondes**, avec requêtes conditionnelles (ETag/304) et **pause automatique
+quand l'onglet est caché**. Un bandeau d'avertissement apparaît si le
+rafraîchissement échoue (données potentiellement anciennes). La date du jour est
+recalculée à chaque cycle (pas de bug après minuit).
 
-- `data/travaux.geojson`
-- `data/evenements.geojson`
+## Fonctionnalités
 
-Dès qu'un fichier est modifié (édition manuelle ou branchement sur une API de la mairie / de la région Normandie), la carte et le panneau latéral se mettent à jour toutes seules. Le serveur envoie `Cache-Control: no-store` et le front ajoute un paramètre anti-cache à chaque requête.
+- **Surlignage fidèle au zonage** : propriété `etendue` — `voie` (rue entière
+  repeinte via les tracés OSM `transportation_name`), `tronçon` (segment LineString
+  exact), `adresse` (point uniquement). Couleur selon `circulation` :
+  🔴 fermée (2 sens) · 🟠 sens unique · 🟡 maintenue aménagée · ⚪ info.
+  En cas de travaux multiples sur une rue, le plus restrictif l'emporte
+  (popup et couleur cohérents).
+- **Modèle de dates riche** : `debut`/`fin`, `dates[]` (jours explicites),
+  `exceptions[]` (jours exclus, ex. son et lumière sauf 24/25/31 déc. et 1er janv.),
+  `horaires`, `recurrence`, `sens`.
+- **Calendrier** filtrable par date, **recherche** insensible aux accents et à la
+  casse (multi-mots = ET), **focus** sur un élément au clic.
+- **Exports intégrés** de la vue courante : 📤 GeoJSON · 📊 CSV (Excel) ·
+  📅 iCal (.ics) · 🖼️ PNG.
+- **URL partageable** : date, recherche, focus et couches sont encodés dans le
+  hash (`#date=2026-12-19&q=marche&satellite=1`).
+- **🔔 Notifications** navigateur quand un nouveau travaux/événement apparaît.
+- **🌙 Mode sombre** (UI sombre + filtre CSS sur le canvas vectoriel, préservé en
+  mode satellite) et **🛰️ mode satellite** (imagerie Esri + bâtiments 3D).
+- **Fiche détaillée** (modale ⓘ) : description, voies, étendue, réf. d'arrêté.
+- **PWA** : manifest + service worker (coquille en cache, données en réseau
+  d'abord avec repli hors-ligne) → installable et consultable hors-ligne.
+- **Accessibilité** : libellés ARIA, navigation clavier (listes, calendrier,
+  modale, Échap), focus visible, `aria-live` sur les mises à jour.
+- **Responsive mobile** : panneau en bottom-sheet repliable (bouton ☰).
+- **Monuments 3D détaillés** : cathédrale Notre-Dame reconstruite partie par partie
+  depuis OSM (nef 22 m, tours 60 m, flèche 76,5 m), extrusion générique masquée
+  dessous. LOD : fondu des extrusions entre z14 et z15.
 
-## Mettre à jour les données
+## Structure du projet
 
-Éditer simplement les fichiers GeoJSON :
+```
+index.html              interface (contrôles, onglets, modale)
+css/style.css           styles (dont mode sombre et responsive)
+js/app.js               câblage carte + DOM (module ES)
+js/lib/commun.js        logique pure : filtres, échappement HTML, expressions
+                        MapLibre, exports CSV/iCal, état URL — testée unitairement
+js/style-clair.js       style vectoriel sobre « GPS » (OpenFreeMap)
+vendor/maplibre/        MapLibre GL JS 4.7.1 local (plus de CDN)
+data/travaux.geojson    travaux (36 features, sources officielles)
+data/evenements.geojson événements (exporté automatiquement, voir ci-dessous)
+data/monuments.geojson  cathédrale 3D + polygone « masque »
+data/archive/           archives datées (node scripts/archive-data.mjs)
+server.js               serveur statique local avec ETag
+sw.js, manifest.webmanifest, icon.svg   PWA
+scripts/validate-data.mjs   validation des GeoJSON (local + CI)
+scripts/export-evenements.mjs  export auto depuis l'agenda bayeux.fr
+scripts/archive-data.mjs       archive datée des données
+tests/commun.test.mjs   18 tests unitaires (node --test)
+tests/smoke-app.mjs     test de fumée : le vrai app.js exécuté dans Node
+                        (stubs DOM/MapLibre) — pipeline données → rendu
+.github/workflows/      CI validation + export hebdo des événements
+```
 
-| Fichier | Contenu |
-|---|---|
-| `data/travaux.geojson` | Travaux : `LineString` pour une rue, `Point` pour une place/chantier. Propriétés : `id`, `titre`, `statut` (`fermee` / `partielle` / `info`), **`circulation`** (`fermee` = fermée deux sens · `sens_unique` = un seul sens accessible · `partielle` = circulation maintenue aménagée · `info` = sans impact), `description`, `lieu`, `debut`, `fin` (ISO), `rayon` (m). Les rues sont repeintes selon `circulation` : rouge / orange / jaune / gris (voir légende dans le panneau) |
-| `data/evenements.geojson` | Événements : `Point`. Propriétés : `id`, `titre`, `description`, `lieu`, `horaires`, `debut`, `fin`, `rayon` |
+## Tests et validation
 
-Les travaux et événements fournis sont issus de sources officielles (voir champ `sources` dans `travaux.geojson`) : mairie de Saint-Vigor-le-Grand (actualités infos-travaux et manifestations, nov. 2026 — **la commune ne publie pas de page dédiée aux arrêtés municipaux** : vérifié sur saintvigorlegrand.fr, les arrêtés préfectoraux y sont seulement relayés en actualités), Ville de Bayeux (actualités du 25–26/11/2026), Bayeux Intercom, Département du Calvados, et **l'ensemble des arrêtés municipaux de Bayeux** (https://www.bayeux.fr/fr/arretes-municipaux) : 27 arrêtés analysés et cartographiés (travaux de voirie, déménagements, piétonisation rue Saint-Jean, stationnements interdits, zone 30, mesures de circulation CIRCET, dispositions Noël) avec leur référence AM, leurs dates exactes et la rue surlignée en rouge. Événements : export refait le 17/12/2026 depuis l'**agenda officiel de bayeux.fr** (fiches agenda consultées une par une) — marché de Noël (11–23/12, place de la Liberté / arbre de la Liberté, géolocalisé via OSM), lancement de l'éclairage permanent de la cathédrale (17/12, 19h45), concert du chœur d'Eton College (18/12, 17h, cathédrale), Galopades de Noël (18/12, départs 18h30–20h, parvis de l'Hôtel de Ville), Café Geek spécial Noël (18/12, 19h, médiathèque Les 7 Lieux), feu d'artifice du Millénaire (19/12, 20h30, boulevard d'Eindhoven / site de la Grenouillère), son et lumière « La Cathédrale de Guillaume : Au fil du temps » (19/12–02/01, en boucle 18h–21h sauf 24, 25, 31/12 et 01/01), expositions « De lin et de laine » (Hôtel du Doyen, 11 rue Lambert-Leforestier, 17/12/2026–19/09/2027) et « Si l'abri de ta nuit est peu sûr » (Le Radar, 24 rue des Cuisiniers, jusqu'au 03/01/2027). Aucun événement à venir publié pour Saint-Vigor-le-Grand à cette date (les précédents — marché de Noël MDJ 06/12, visite du clocher et concert Téléthon 29/11 — sont expirés et ont été retirés). **Coordonnées géocodées via Nominatim (OpenStreetMap)**.
+```bash
+node --test tests/commun.test.mjs   # logique pure
+node tests/smoke-app.mjs            # application complète (stubs)
+node scripts/validate-data.mjs      # GeoJSON : ids uniques, coords dans
+                                    # l'emprise, dates ISO, enums, voies[]…
+```
 
-## Fonctionnalités interactives
+La **CI GitHub Actions** joue ces trois contrôles à chaque push
+(`.github/workflows/validation.yml`). Le validateur a déjà intercepté de vraies
+erreurs (features sans `voies[]`, ids dupliqués, plages de dates mal parsées).
 
-- **Surbrillance ciblée** : la **rue elle-même est repeinte en rouge** (couche `travaux-voies` sur les tracés OSM `transportation_name`, filtrée par le nom de la voie — aucun trait superposé) ; les places concernées gardent un **disque translucide de `rayon` mètres**. Idem pour les événements : disque violet sur toute la place (ex. place Charles de Gaulle). Un clic sur une ligne de la liste isole cet élément (les autres s'estompent) et la caméra vole dessus. Les voies à surligner sont listées dans la propriété `voies` de chaque travaux.
-- **Calendrier** (onglet 📅) : mois en cours avec pastilles rouge/violet selon les travaux/événements actifs chaque jour. Cliquer un jour filtre la carte et les listes à cette date ; « Tout afficher » réinitialise.
-- **Recherche** : taper une rue / place / événement filtre instantanément la carte, les listes et le calendrier (ex. « saint-martin »).
-- **Fluidité** : `renderWorldCopies` désactivé, re-rendu évité quand les données n'ont pas changé entre deux polls.
-- Chaque entité a des propriétés `debut`, `fin` (ISO), `rayon` (mètres) et `id` dans les GeoJSON.
+## Export automatique des événements
+
+`node scripts/export-evenements.mjs` lit l'**agenda officiel bayeux.fr**, fusionne
+les plages de dates (coupées sur 3 lignes HTML), rafraîchit les dates des fiches
+existantes via une table de correspondance titre → id (avec désambiguïsation par
+lieu), conserve les fiches en cours absentes de l'agenda, et liste les événements
+non cartographiés dans `data/export-rapport.txt` **pour revue humaine** — aucune
+coordonnée n'est inventée. Si l'agenda est inaccessible, le fichier n'est pas touché.
+Planifié **chaque lundi 6h UTC** par `.github/workflows/export-evenements.yml`
+(avec validation + commit automatique si changement).
+
+## Sources des données
+
+- **Travaux** : arrêtés municipaux de Bayeux (bayeux.fr/fr/arretes-municipaux),
+  actualités Ville de Bayeux, mairie de Saint-Vigor-le-Grand, Département du
+  Calvados. Références AM dans le champ `ref`.
+- **Événements** : agenda officiel bayeux.fr (fiches consultées une par une),
+  les7lieux.fr, Bayeux Bessin Tourisme. Export du 17/12/2026 : marché de Noël
+  (place de la Liberté), éclairage cathédrale, concert Eton College, Galopades,
+  Café Geek, feu d'artifice (bd d'Eindhoven), son et lumière « Cathédrale de
+  Guillaume », expositions « De lin et de laine » et « Si l'abri de ta nuit… ».
+- **Géolocalisation** : OpenStreetMap / Nominatim (noms de voies vérifiés dans
+  les données OSM pour que le surlignage corresponde exactement).
+- **Limites communales** : API geo.api.gouv.fr (codes INSEE 14047 et 14663).
 
 ## Technique
 
-- **Carte découpée sur les deux communes** : les contours officiels (API geo.api.gouv.fr, codes INSEE 14047 et 14663) servent à découper la carte elle-même — tout l'extérieur est recouvert d'un aplat blanc uni (aucun gris, aucun effet), seules Bayeux et Saint-Vigor-le-Grand restent visibles, avec un fin liseré de limite
-- **Style graphique sobre "GPS"** (`js/style-clair.js`) : monochrome gris/blanc, sans verdure ni arbres — fond gris clair, bâtiments gris clair extrudés en 3D, routes blanches à liseré gris, eau bleu-gris discret ; seuls les travaux (rouge) et événements (violet) ressortent en couleur. Bascule possible en imagerie satellite (bouton 🛰️)
-- **Rendu 100 % vectoriel** (tuiles vectorielles + glyphes vectoriels, aucune image raster) : netteté type SVG à tous les zooms, overzoom possible jusqu'au zoom 19, `antialias` activé pour des arêtes de bâtiments lissées
-- **MapLibre GL JS** (CDN) + tuiles vectorielles libres **OpenFreeMap** (données © OpenStreetMap)
-- Bâtiments en **3D** par extrusion (`fill-extrusion`) à partir des hauteurs OSM, avec bascule 2D/3D
-- **Monuments en 3D détaillée** : la cathédrale Notre-Dame de Bayeux est reconstruite partie par partie à partir des données OSM (`data/monuments.geojson`) — nef (22 m), deux tours de façade (60 m), tour de la croisée (60 m) et flèche (76,5 m) — et l'extrusion OSM générique est masquée dessous
-- **Mode 🛰️ Satellite hybride** (bouton dans le panneau, façon vue 3D Apple Maps) : imagerie Esri World Imagery gratuite + bâtiments 3D extrudés ; les aplats de couleur (sol, parcs, eau) s'estompent automatiquement. Le mode vecteur par défaut reste plat et net (pas de relief DEM : rendu instable avec MapLibre 4.x)
-- **Dégradé de hauteur** sur les extrusions (blanc → gris selon `render_height`) pour mieux lire les volumes
+- **MapLibre GL JS 4.7.1** vendorisé en local + tuiles vectorielles **OpenFreeMap**
+  (© OpenStreetMap) — rendu 100 % vectoriel, net à tous les zooms.
+- Style sobre « GPS » monochrome (sans verdure), seuls travaux et événements
+  portent la couleur. Bâtiments extrudés en 3D avec dégradé de hauteur.
+- Attribution OSM/ODbL affichée en permanence (control MapLibre activé).
 
-## Sources 3D de qualité (recherche 2026)
+### Sources 3D de qualité (recherche 2026)
 
 | Source | Qualité | Conditions |
 |---|---|---|
-| Apple MapKit JS (vraie vue 3D Apple Maps) | identique à Apple Maps | jeton Apple Developer (inscription gratuite) |
-| Google Photorealistic 3D Tiles (maillage photogrammétrie, rendu MapLibre via Map Tiles API) | meilleure du marché | clé API Google Cloud ; 1000 requêtes/mois gratuites puis ~6 $/1000 |
-| Cesium ion (basemap 3D + relief) | très bonne | compte + crédits (free tier) |
-| Esri World Imagery (satellite) | ✅ utilisée ici (mode 🛰️ hybride) | gratuit |
-| AWS Terrain Tiles (relief, terrarium) | testé mais retiré (artefacts de rendu) | gratuit |
-| Overture Maps | pas de thème `buildings_3d` (vérifié en 2026-11) | gratuit, 2D seulement |
-- Coordonnées des lieux réels (cathédrale, Tapisserie, place de Gaulle, D13 de Saint-Vigor, etc. — approximatives, à affiner au besoin)
+| Apple MapKit JS (vraie vue 3D Apple Maps) | identique à Apple Maps | jeton Apple Developer |
+| Google Photorealistic 3D Tiles | meilleure du marché | clé API Google Cloud |
+| Cesium ion | très bonne | compte + crédits |
+| Esri World Imagery (satellite) | ✅ utilisée (mode 🛰️) | gratuit |
+| AWS Terrain Tiles (relief) | testé puis retiré (artefacts) | gratuit |
+
+## Limites connues / pistes restantes
+
+- **Mode sombre v1** : filtre CSS sur le canvas (pas un style vectoriel sombre
+  complet) ; désactivé automatiquement en mode satellite.
+- **Découpe en modules** : la logique pure est extraite et testée
+  (`js/lib/commun.js`), mais `app.js` reste un fichier unique de câblage — une
+  découpe complète nécessite une vérification visuelle navigateur.
+- **Tronçons précis** : seuls les tronçons dont la géométrie exacte est connue
+  sont en `etendue: "tronçon"` ; affiner les autres nécessite les plans des
+  arrêtés (PDF mairie).
+- **Flèches de sens unique** : la propriété `sens` est affichée en popup, mais
+  pas encore de flèches directionnelles sur les rues.
+- **Itinéraire évitant les travaux** : non implémenté (nécessite un moteur de
+  routage avec profil personnalisé).
+- Les événements de l'agenda sans fiche courbe sont listés dans
+  `data/export-rapport.txt` en attente de géolocalisation humaine.
