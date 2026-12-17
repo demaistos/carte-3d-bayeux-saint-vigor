@@ -77,21 +77,37 @@ scripts/archive-data.mjs       archive datée des données
 tests/commun.test.mjs   18 tests unitaires (node --test)
 tests/smoke-app.mjs     test de fumée : le vrai app.js exécuté dans Node
                         (stubs DOM/MapLibre) — pipeline données → rendu
+tests/e2e-playwright.mjs  E2E réel Chrome headless (interactions, exports,
+                        mobile, site public) — captures dans verification/
+package.json            type module + scripts npm (start, test, test:e2e…)
 .github/workflows/      CI validation + export hebdo des événements
 ```
 
 ## Tests et validation
 
 ```bash
-node --test tests/commun.test.mjs   # logique pure
-node tests/smoke-app.mjs            # application complète (stubs)
-node scripts/validate-data.mjs      # GeoJSON : ids uniques, coords dans
-                                    # l'emprise, dates ISO, enums, voies[]…
+npm test               # 18 tests unitaires + test de fumée (stubs) + validation GeoJSON
+npm run test:e2e       # vérification E2E réelle avec Playwright (Chrome headless WebGL)
+npm run validate       # validation des GeoJSON seule
 ```
 
-La **CI GitHub Actions** joue ces trois contrôles à chaque push
-(`.github/workflows/validation.yml`). Le validateur a déjà intercepté de vraies
-erreurs (features sans `voies[]`, ids dupliqués, plages de dates mal parsées).
+- **`tests/commun.test.mjs`** : 18 tests unitaires de la logique pure.
+- **`tests/smoke-app.mjs`** : le vrai `app.js` exécuté dans Node (stubs DOM/MapLibre).
+- **`tests/e2e-playwright.mjs`** : vrai navigateur Chrome (headless, WebGL) —
+  chargement des données, canvas, focus/flyTo, modale (ouverture + Échap),
+  recherche, calendrier, toggles satellite/sombre/3D, **téléchargements réels**
+  CSV/iCal/GeoJSON, restauration d'URL au chargement **et hashchange à chaud**,
+  viewport mobile (bottom-sheet), puis répétition du chargement sur le **site
+  public GitHub Pages** (dont enregistrement du service worker). Capture des
+  `pageerror`, erreurs console et requêtes échouées ; captures d'écran dans
+  `verification/` (gitignoré) + `verification/rapport.md`. Nécessite Chrome
+  installé (`C:/Program Files/Google/Chrome/Application/chrome.exe`) et le
+  serveur local lancé (`npm start`). Ce E2E a déjà trouvé un vrai bug : les
+  étiquettes travaux/événements sans `text-font` réclamaient la police par
+  défaut absente d'OpenFreeMap (404 glyphes → étiquettes invisibles).
+
+La **CI GitHub Actions** joue tests unitaires + smoke + validation à chaque push
+(`.github/workflows/validation.yml`).
 
 ## Export automatique des événements
 
@@ -141,8 +157,9 @@ Planifié **chaque lundi 6h UTC** par `.github/workflows/export-evenements.yml`
 - **Mode sombre v1** : filtre CSS sur le canvas (pas un style vectoriel sombre
   complet) ; désactivé automatiquement en mode satellite.
 - **Découpe en modules** : la logique pure est extraite et testée
-  (`js/lib/commun.js`), mais `app.js` reste un fichier unique de câblage — une
-  découpe complète nécessite une vérification visuelle navigateur.
+  (`js/lib/commun.js`), mais `app.js` reste un fichier unique de câblage.
+  La vérification E2E Playwright permet désormais de la découper sans risque
+  (chaque étape revérifiable dans un vrai navigateur).
 - **Tronçons précis** : seuls les tronçons dont la géométrie exacte est connue
   sont en `etendue: "tronçon"` ; affiner les autres nécessite les plans des
   arrêtés (PDF mairie).
