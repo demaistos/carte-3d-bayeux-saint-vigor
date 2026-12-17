@@ -1,0 +1,245 @@
+/* Vérification E2E réelle avec Playwright (Chrome système, headless).
+ * Usage : node tests/e2e-playwright.mjs [--url=http://localhost:8080]
+ * - Charge la carte dans un vrai navigateur (WebGL), capture console/pageerrors/requêtes
+ * - Joue les interactions : focus, modale, recherche, calendrier, toggles, exports,
+ *   restauration d'URL, viewport mobile
+ * - Répète le chargement sur le site public GitHub Pages
+ * - Sauvegarde des captures dans verification/ pour inspection visuelle
+ * Code de sortie 1 si une assertion échoue ou si une erreur JS survient. */
+import { chromium } from 'playwright-core';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const RACINE = path.resolve(import.meta.dirname, '..');
+const SHOTS = path.join(RACINE, 'verification');
+fs.mkdirSync(SHOTS, { recursive: true });
+
+const argUrl = process.argv.find(a => a.startsWith('--url='));
+const URL_LOCALE = argUrl ? argUrl.slice(6) : 'http://localhost:8080/';
+const URL_PUBLIQUE = 'https://demaistos.github.io/carte-3d-bayeux-saint-vigor/';
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+
+const resultats = [];
+const ok = (nom, detail = '') => { resultats.push({ nom, statut: 'OK', detail }); console.log(`  ✅ ${nom}${detail ? ' — ' + detail : ''}`); };
+const ko = (nom, detail = '') => { resultats.push({ nom, statut: 'ÉCHEC', detail }); console.log(`  ❌ ${nom}${detail ? ' — ' + detail : ''}`); };
+const info = (msg) => console.log(`  ℹ️ ${msg}`);
+
+let echecs = 0;
+function assert(nom, condition, detail = '') {
+  if (condition) ok(nom, detail); else { ko(nom, detail); echecs++; }
+}
+
+const browser = await chromium.launch({
+  executablePath: CHROME,
+  headless: true,
+  args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--no-sandbox'],
+});
+
+async function nouvelleSession() {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    acceptDownloads: true,
+    locale: 'fr-FR',
+  });
+  const page = await context.newPage();
+  const journal = { pageerrors: [], consoleErreurs: [], requetesEchouees: [] };
+  page.on('pageerror', e => journal.pageerrors.push(String(e)));
+  page.on('console', m => { if (m.type() === 'error') journal.consoleErreurs.push(m.text()); });
+  page.on('requestfailed', r => journal.requetesEchouees.push(`${r.url().slice(0, 110)} — ${r.failure()?.errorText}`));
+  return { context, page, journal };
+}
+
+async function attendreDonnees(page, timeout = 45000) {
+  await page.waitForFunction(() => {
+    const ul = document.getElementById('liste-travaux');
+    return ul && ul.children.length > 0;
+  }, null, { timeout });
+}
+
+async function verifierJournal(journal, etiquette) {
+  assert(`${etiquette} : aucune erreur JS (pageerror)`, journal.pageerrors.length === 0,
+    journal.pageerrors.slice(0, 3).join(' | '));
+  const bruit = /favicon|tiles\.openfreemap|arcgisonline|net::ERR_|ERR_INTERNET|ERR_NAME/i;
+  const erreursReelles = journal.consoleErreurs.filter(e => !bruit.test(e));
+  assert(`${etiquette} : pas d'erreur console applicative`, erreursReelles.length === 0,
+    erreursReelles.slice(0, 3).join(' | '));
+  if (journal.consoleErreurs.length !== erreursReelles.length) {
+    info(`${etiquette} : ${journal.consoleErreurs.length - erreursReelles.length} erreur(s) console externe (tuiles/réseau) — voir détail`);
+  }
+  if (journal.requetesEchouees.length) {
+    info(`${etiquette} : ${journal.requetesEchouees.length} requête(s) échouée(s) :`);
+    journal.requetesEchouees.slice(0, 8).forEach(r => info('   ' + r));
+  }
+}
+
+/* ================= Scénario A : site local, interactions complètes ================= */
+console.log(`\n=== A. ${URL_LOCALE} — chargement et interactions ===`);
+{
+  const { context, page, journal } = await nouvelleSession();
+  try {
+    await page.goto(URL_LOCALE, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await attendreDonnees(page);
+    ok('données chargées dans un vrai navigateur');
+
+    const nbTravaux = await page.locator('#liste-travaux .carte-item').count();
+    const compteur = await page.locator('#count-travaux').textContent();
+    assert('liste travaux remplie et compteur cohérent', nbTravaux > 0 && Number(compteur) === nbTravaux,
+      `${nbTravaux} items, compteur ${compteur}`);
+
+    const canvas = page.locator('#map canvas').first();
+    assert('canvas WebGL présent', await canvas.count() > 0);
+    const box = await canvas.boundingBox();
+    assert('canvas de taille réelle', box && box.width > 500 && box.height > 300,
+      box ? `${Math.round(box.width)}×${Math.round(box.height)}` : 'null');
+
+    await page.waitForTimeout(4000); // laisser les tuiles se rendre
+    await page.screenshot({ path: path.join(SHOTS, '01-initial.png') });
+    ok('capture 01-initial.png');
+
+    // Focus sur un élément de liste
+    await page.locator('#liste-travaux .carte-item').first().click();
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: path.join(SHOTS, '02-focus.png') });
+    ok('clic liste (focus + flyTo) sans erreur — capture 02-focus.png');
+
+    // Modale fiche détaillée
+    await page.locator('#liste-travaux .btn-fiche').first().click();
+    await page.waitForTimeout(400);
+    assert('modale ouverte', await page.locator('#modale').isVisible());
+    await page.screenshot({ path: path.join(SHOTS, '03-modale.png') });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    assert('modale fermée par Échap', !(await page.locator('#modale').isVisible()));
+
+    // Recherche
+    await page.fill('#recherche', 'marche');
+    await page.waitForTimeout(600);
+    assert('filtre actif affiché après recherche', await page.locator('#filtre-actif').isVisible());
+    const nbRecherche = await page.locator('#liste-travaux .carte-item').count()
+      + await page.locator('#liste-evenements .carte-item').count();
+    info(`recherche « marche » : ${nbRecherche} résultat(s)`);
+    await page.screenshot({ path: path.join(SHOTS, '04-recherche.png') });
+    await page.fill('#recherche', '');
+    await page.waitForTimeout(400);
+
+    // Calendrier
+    await page.locator('.tab[data-tab="calendrier"]').click();
+    await page.waitForTimeout(400);
+    const nbJours = await page.locator('#cal-grille .cal-jour:not(.vide)').count();
+    assert('calendrier rendu', nbJours >= 28, `${nbJours} jours`);
+    await page.screenshot({ path: path.join(SHOTS, '05-calendrier.png') });
+
+    // Toggles
+    await page.locator('#toggle-satellite').check();
+    await page.waitForTimeout(3500); // tuiles raster Esri
+    await page.screenshot({ path: path.join(SHOTS, '06-satellite.png') });
+    ok('mode satellite activé — capture 06-satellite.png');
+    await page.locator('#toggle-satellite').uncheck();
+
+    await page.locator('#toggle-sombre').check();
+    await page.waitForTimeout(800);
+    assert('mode sombre : classe body.sombre', await page.evaluate(() => document.body.classList.contains('sombre')));
+    await page.screenshot({ path: path.join(SHOTS, '07-sombre.png') });
+    await page.locator('#toggle-sombre').uncheck();
+
+    await page.locator('#toggle-3d').uncheck();
+    await page.waitForTimeout(600);
+    await page.locator('#toggle-3d').check();
+    ok('toggle 3D off/on sans erreur');
+
+    // Exports (téléchargements réels)
+    for (const [id, nom] of [['export-csv', 'bayeux-export.csv'], ['export-ics', 'bayeux-export.ics'], ['export-geojson', 'bayeux-export.geojson']]) {
+      try {
+        const [download] = await Promise.all([
+          page.waitForEvent('download', { timeout: 8000 }),
+          page.locator('#' + id).click(),
+        ]);
+        assert(`export ${nom}`, download.suggestedFilename() === nom, download.suggestedFilename());
+      } catch (e) {
+        assert(`export ${nom}`, false, String(e).slice(0, 120));
+      }
+    }
+
+    // Restauration d'état depuis le hash — navigation complète (paramètre factice
+    // pour éviter une navigation même-document qui ne recharge pas la page)
+    await page.goto(URL_LOCALE + '?e2e=hash#date=2026-12-19&q=marche', { waitUntil: 'domcontentloaded' });
+    await attendreDonnees(page);
+    const valeurRecherche = await page.locator('#recherche').inputValue();
+    assert('hash restauré au chargement : recherche = « marche »', valeurRecherche === 'marche', valeurRecherche);
+    assert('hash restauré au chargement : filtre date affiché', (await page.locator('#filtre-actif').textContent()).includes('19'));
+
+    // Hashchange sur page déjà ouverte (coller une URL partagée dans l'onglet)
+    await page.evaluate(() => { location.hash = '#date=2026-12-12&q=saint'; });
+    await page.waitForTimeout(800);
+    const valeurHashchange = await page.locator('#recherche').inputValue();
+    assert('hashchange à chaud : recherche = « saint »', valeurHashchange === 'saint', valeurHashchange);
+    assert('hashchange à chaud : filtre date = 12 déc.',
+      (await page.locator('#filtre-actif').textContent()).includes('12'));
+
+    // Mobile
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(URL_LOCALE, { waitUntil: 'domcontentloaded' });
+    await attendreDonnees(page);
+    assert('bouton ☰ visible en mobile', await page.locator('#panel-toggle').isVisible());
+    await page.locator('#panel-toggle').click();
+    await page.waitForTimeout(400);
+    assert('panneau repliable (classe replie)', await page.evaluate(() => document.getElementById('panel').classList.contains('replie')));
+    await page.screenshot({ path: path.join(SHOTS, '08-mobile.png') });
+    ok('capture 08-mobile.png');
+
+    await verifierJournal(journal, 'local');
+  } catch (e) {
+    ko('scénario local', String(e).slice(0, 300));
+    echecs++;
+    await page.screenshot({ path: path.join(SHOTS, '99-erreur-local.png') }).catch(() => {});
+    info('capture d\'erreur : 99-erreur-local.png');
+    console.log('Journal :', JSON.stringify(journal, null, 1).slice(0, 2000));
+  } finally {
+    await context.close();
+  }
+}
+
+/* ================= Scénario B : site public GitHub Pages ================= */
+console.log(`\n=== B. ${URL_PUBLIQUE} — site public ===`);
+{
+  const { context, page, journal } = await nouvelleSession();
+  try {
+    await page.goto(URL_PUBLIQUE, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await attendreDonnees(page, 60000);
+    const nbTravaux = await page.locator('#liste-travaux .carte-item').count();
+    const nbEvents = await page.locator('#liste-evenements .carte-item').count();
+    assert('site public : données chargées', nbTravaux > 0, `${nbTravaux} travaux, ${nbEvents} événements`);
+    await page.waitForTimeout(5000);
+    await page.screenshot({ path: path.join(SHOTS, '09-public.png') });
+    ok('capture 09-public.png');
+    // Le service worker doit s'enregistrer en HTTPS
+    const sw = await page.evaluate(async () => {
+      if (!('serviceWorker' in navigator)) return 'absent';
+      const reg = await navigator.serviceWorker.getRegistration();
+      return reg ? 'enregistré' : 'absent';
+    });
+    assert('service worker enregistré (PWA)', sw === 'enregistré', sw);
+    await verifierJournal(journal, 'public');
+  } catch (e) {
+    ko('scénario public', String(e).slice(0, 300));
+    echecs++;
+    await page.screenshot({ path: path.join(SHOTS, '99-erreur-public.png') }).catch(() => {});
+    console.log('Journal :', JSON.stringify(journal, null, 1).slice(0, 2000));
+  } finally {
+    await context.close();
+  }
+}
+
+await browser.close();
+
+/* ================= Rapport ================= */
+const rapport = [
+  `# Rapport de vérification Playwright — ${new Date().toISOString()}`,
+  '',
+  ...resultats.map(r => `- ${r.statut === 'OK' ? '✅' : '❌'} **${r.nom}**${r.detail ? ' — ' + r.detail : ''}`),
+  '',
+  `Résultat : ${resultats.filter(r => r.statut === 'OK').length} OK, ${echecs} échec(s).`,
+].join('\n');
+fs.writeFileSync(path.join(SHOTS, 'rapport.md'), rapport);
+console.log(`\n${echecs === 0 ? '✅ TOUT EST VERT' : `❌ ${echecs} ÉCHEC(S)`} — rapport : verification/rapport.md`);
+process.exit(echecs === 0 ? 0 : 1);

@@ -1,10 +1,10 @@
 // Petit serveur statique sans dépendance : `node server.js` puis http://localhost:8080
-// ETag + Cache-Control: no-cache → le navigateur revalide et ne retélécharge
-// que ce qui a changé (réponses 304), au lieu de tout re-télécharger à chaque poll.
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
+// ETag + Cache-Control: no-cache → le navigateur ne retélécharge que ce qui a changé.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
 
+const RACINE = import.meta.dirname;
 const PORT = process.env.PORT || 8080;
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -22,8 +22,8 @@ const MIME = {
 http.createServer((req, res) => {
   let urlPath = decodeURIComponent(req.url.split('?')[0]);
   if (urlPath === '/') urlPath = '/index.html';
-  const file = path.join(__dirname, path.normalize(urlPath));
-  if (!file.startsWith(__dirname)) { res.writeHead(403); return res.end('Interdit'); }
+  const file = path.join(RACINE, path.normalize(urlPath));
+  if (!file.startsWith(RACINE)) { res.writeHead(403); return res.end('Interdit'); }
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404); return res.end('Non trouvé'); }
     // ETag basé sur mtime + taille : change dès que le fichier est modifié

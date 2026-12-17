@@ -75,27 +75,34 @@ function init() {
 
 function restaurerEtatURL() {
   const e = hashVersEtat(location.hash);
-  if (e.date) { state.date = e.date; state.suivreDate = false; }
-  if (e.query !== undefined) state.query = e.query;
-  if (e.focus) state.focus = e.focus;
+  if (e.date === 'tout') { state.date = null; state.suivreDate = false; }
+  else if (e.date) { state.date = e.date; state.suivreDate = false; }
+  else { state.date = aujourdhuiISO(); state.suivreDate = true; }
+  state.query = e.query ?? '';
+  state.focus = e.focus ?? null;
   for (const k of Object.keys(DEFAUTS_COUCHES)) {
-    if (e[k] !== undefined) state.couches[k] = e[k];
+    state.couches[k] = e[k] !== undefined ? e[k] : DEFAUTS_COUCHES[k];
   }
   const champ = document.getElementById('recherche');
   if (champ) champ.value = state.query;
 }
 
 /** Répercute l'état courant dans le hash (URL partageable). */
+let hashInterne = false;
 function majHash() {
   const h = etatVersHash({
-    date: state.suivreDate ? undefined : state.date,
+    date: state.suivreDate ? undefined : (state.date ?? 'tout'),
     query: state.query,
     focus: state.focus,
     ...state.couches,
   }, DEFAUTS_COUCHES);
   if (location.hash !== h) {
+    hashInterne = true;
     try { history.replaceState(null, '', h || location.pathname); }
     catch { location.hash = h; }
+    // replaceState ne déclenche pas hashchange ; le repli location.hash si,
+    // d'où le garde-fou levé au tour de tâche suivant.
+    setTimeout(() => { hashInterne = false; }, 0);
   }
 }
 
@@ -155,7 +162,7 @@ async function auChargement() {
     id: 'travaux-labels',
     type: 'symbol', source: 'travaux',
     minzoom: 13.5,
-    layout: { 'text-field': ['get', 'titre'], 'text-size': 12, 'text-offset': [0, 1.8], 'text-anchor': 'top' },
+    layout: { 'text-field': ['get', 'titre'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-offset': [0, 1.8], 'text-anchor': 'top' },
     paint: {
       'text-color': ['match', ['get', 'circulation'],
         'fermee', '#b71c1c', 'sens_unique', '#e65100', 'partielle', '#b28704', 'info', '#616161', '#b71c1c'],
@@ -205,7 +212,7 @@ async function auChargement() {
     id: 'evenements-labels',
     type: 'symbol', source: 'evenements',
     minzoom: 13.5,
-    layout: { 'text-field': ['get', 'titre'], 'text-size': 12, 'text-offset': [0, 1.8], 'text-anchor': 'top' },
+    layout: { 'text-field': ['get', 'titre'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-offset': [0, 1.8], 'text-anchor': 'top' },
     paint: { 'text-color': '#6a1b9a', 'text-halo-color': '#fff', 'text-halo-width': 1.5 },
   });
 
@@ -734,6 +741,15 @@ function câblerInterface() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) arreterPolling();
     else { rafraichirDonnees(); demarrerPolling(); }
+  });
+
+  // Coller / modifier le hash dans un onglet déjà ouvert : réapplique l'état
+  window.addEventListener('hashchange', () => {
+    if (hashInterne) return;
+    restaurerEtatURL();
+    state.dernierHash = '';
+    appliquerCouches();
+    appliquerFiltres();
   });
 
   for (const tab of document.querySelectorAll('.tab')) {

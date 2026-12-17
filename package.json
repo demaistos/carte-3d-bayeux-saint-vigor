@@ -1,0 +1,18 @@
+{
+  "name": "carte-3d-bayeux",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Carte 3D temps réel des travaux et événements de Bayeux & Saint-Vigor-le-Grand (MapLibre GL JS)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/commun.test.mjs && node tests/smoke-app.mjs && node scripts/validate-data.mjs",
+    "test:e2e": "node tests/e2e-playwright.mjs",
+    "validate": "node scripts/validate-data.mjs",
+    "export:evenements": "node scripts/export-evenements.mjs",
+    "archive": "node scripts/archive-data.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}
