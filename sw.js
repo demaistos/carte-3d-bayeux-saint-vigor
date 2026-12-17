@@ -5,15 +5,17 @@
  * NB : le fetch des données est fait par URL (sans en-têtes conditionnels) pour
  * éviter les réponses 304 inexploitables via respondWith ; l'ETag côté page
  * reste actif quand le SW ne contrôle pas la page. */
-const CACHE = 'bayeux-v1';
+const CACHE = 'bayeux-v2';
 const COQUILLE = [
   './',
   'index.html',
   'css/style.css',
+  'js/maplibre-loader.js',
   'js/app.js',
   'js/lib/commun.js',
   'js/style-clair.js',
-  'vendor/maplibre/maplibre-gl.js',
+  'vendor/maplibre/maplibre-gl.mjs',
+  'vendor/maplibre/maplibre-gl-worker.mjs',
   'vendor/maplibre/maplibre-gl.css',
   'data/travaux.geojson',
   'data/evenements.geojson',

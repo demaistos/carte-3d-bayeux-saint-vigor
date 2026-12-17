@@ -27,6 +27,7 @@ const state = {
   calMois: new Date(aujourdhuiISO() + 'T12:00:00'), // mois affiché dans le calendrier
   dernierHash: '',
   etags: {},        // ETag par URL (requêtes conditionnelles)
+  paintOriginaux: {}, // opacités d'origine des aplats (mode satellite)
   couches: { ...DEFAUTS_COUCHES },
   idsConnus: new Set(),
   premiereCharge: true,
@@ -65,6 +66,9 @@ function init() {
 
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
   map.addControl(new maplibregl.ScaleControl(), 'bottom-left');
+
+  // Exposition pour les tests E2E / debug (caméra, état)
+  window.__carte = { map, state };
 
   map.on('load', auChargement);
 
@@ -111,6 +115,12 @@ function majHash() {
 async function auChargement() {
   map.jumpTo({ pitch: 55, bearing: -20 });
 
+  // Mémorise les opacités d'origine des aplats (restaurées hors mode satellite)
+  state.paintOriginaux = {};
+  for (const id of ['landcover_wood', 'landuse_residential', 'park', 'water']) {
+    if (map.getLayer(id)) state.paintOriginaux[id] = map.getPaintProperty(id, 'fill-opacity');
+  }
+
   map.addSource('travaux', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addSource('evenements', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
 
@@ -126,7 +136,7 @@ async function auChargement() {
       'line-opacity': 0.95,
       'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 9, 19, 16],
     },
-  }, 'limites');
+  }, 'highway-name-path'); // au-dessus des routes, sous les étiquettes de rues
 
   map.addLayer({
     id: 'travaux-disques',
@@ -269,7 +279,7 @@ async function chargerMonuments() {
         'fill-extrusion-base': ['get', 'base'],
         'fill-extrusion-opacity': 1,
       },
-    }, 'routes-casing');
+    }, 'highway-name-path');
     // Masque l'extrusion OSM générique sous les monuments (ex. cathédrale à 76,5 m)
     const ring = mon.masque.coordinates[0];
     const cx = ring.reduce((s, c) => s + c[0], 0) / ring.length;
@@ -612,10 +622,14 @@ function appliquerCouches() {
   }
   if (map.getLayer('satellite')) {
     map.setLayoutProperty('satellite', 'visibility', v(state.couches.satellite));
-    // En mode satellite, on estompe les aplats de couleur pour laisser voir l'imagerie
+    // En mode satellite, on estompe les aplats de couleur pour laisser voir l'imagerie.
+    // Les opacités d'origine du style sont restaurées au retour en mode vectoriel.
     const op = state.couches.satellite;
-    for (const [l, clair, sat] of [['landcover', 1, 0], ['landuse', 1, 0], ['parcs', 1, 0.3], ['eau', 1, 0.55]]) {
-      if (map.getLayer(l)) map.setPaintProperty(l, 'fill-opacity', op ? sat : clair);
+    for (const [l, sat] of [['landcover_wood', 0], ['landuse_residential', 0], ['park', 0.25], ['water', 0.55]]) {
+      if (map.getLayer(l)) {
+        const origine = state.paintOriginaux[l];
+        map.setPaintProperty(l, 'fill-opacity', op ? sat : (origine !== undefined ? origine : 1));
+      }
     }
   }
   // Mode sombre : filtre CSS sur le canvas vectoriel (pas sur l'imagerie satellite)

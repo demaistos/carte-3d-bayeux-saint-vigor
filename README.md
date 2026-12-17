@@ -78,10 +78,12 @@ recalculée à chaque cycle (pas de bug après minuit).
 index.html              interface (contrôles, onglets, modale)
 css/style.css           styles (dont mode sombre et responsive)
 js/app.js               câblage carte + DOM (module ES)
+js/maplibre-loader.js   charge MapLibre v6 (ESM) en global
 js/lib/commun.js        logique pure : filtres, échappement HTML, expressions
                         MapLibre, exports CSV/iCal, état URL — testée unitairement
-js/style-clair.js       style vectoriel sobre « GPS » (OpenFreeMap)
-vendor/maplibre/        MapLibre GL JS 4.7.1 local (plus de CDN)
+js/style-clair.js       style généré ( Positron + adaptations) — via build-style.mjs
+scripts/build-style.mjs générateur du style (positron → style Bayeux)
+vendor/maplibre/        MapLibre GL JS 6.22 local (.mjs + worker + css)
 data/travaux.geojson    travaux (36 features, sources officielles)
 data/evenements.geojson événements (exporté automatiquement, voir ci-dessous)
 data/monuments.geojson  cathédrale 3D + polygone « masque »
@@ -153,10 +155,18 @@ Planifié **chaque lundi 6h UTC** par `.github/workflows/export-evenements.yml`
 
 ## Technique
 
-- **MapLibre GL JS 4.7.1** vendorisé en local + tuiles vectorielles **OpenFreeMap**
-  (© OpenStreetMap) — rendu 100 % vectoriel, net à tous les zooms.
-- Style sobre « GPS » monochrome (sans verdure), seuls travaux et événements
-  portent la couleur. Bâtiments extrudés en 3D avec dégradé de hauteur.
+- **MapLibre GL JS 6.22** vendorisé en local (build ESM + worker séparé,
+  chargés via `js/maplibre-loader.js`) + tuiles vectorielles **OpenFreeMap**
+  (© OpenStreetMap, schéma OpenMapTiles) — même génération technique que les
+  grandes cartes pro (bienici utilise aussi MapLibre v6 + tuiles OpenMapTiles).
+- **Style professionnel** généré par `scripts/build-style.mjs` à partir du
+  style libre OpenFreeMap « Positron » : hiérarchie routière complète avec
+  panneaux de routes (D 613…), **noms de rues écrits le long des routes**,
+  parcs verts, bâtiments gris définis + extrusion 3D (LOD z14→15), eau bleue,
+  **icônes POI** (parkings, restaurants, pharmacies… via sprite), labels de
+  lieux. Adaptations Bayeux dans le script (couleurs, 3D, satellite, POI).
+  Pour modifier le style : éditer `scripts/build-style.mjs` puis
+  `node scripts/build-style.mjs` (ne pas éditer `js/style-clair.js` à la main).
 - Attribution OSM/ODbL affichée en permanence (control MapLibre activé).
 
 ### Sources 3D de qualité (recherche 2026)
