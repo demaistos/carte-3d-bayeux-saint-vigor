@@ -99,6 +99,16 @@ console.log(`\n=== A. ${URL_LOCALE} — chargement et interactions ===`);
     await page.screenshot({ path: path.join(SHOTS, '01-initial.png') });
     ok('capture 01-initial.png');
 
+    // Date du jour sélectionnée PAR DÉFAUT (exigence utilisateur)
+    const aujourdhui = await page.evaluate(() => {
+      const d = new Date(); const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    });
+    const dateState = await page.evaluate(() => window.__carte.state.date);
+    assert('défaut : date du jour sélectionnée', dateState === aujourdhui, `${dateState} vs ${aujourdhui}`);
+    const indic = await page.locator('#date-affichage').textContent();
+    assert('défaut : indicateur de date visible dans l\'en-tête', indic.includes('aujourd'), indic);
+
     // Focus sur un élément de liste
     await page.locator('#liste-travaux .carte-item').first().click();
     await page.waitForTimeout(1500);
@@ -162,6 +172,23 @@ console.log(`\n=== A. ${URL_LOCALE} — chargement et interactions ===`);
         assert(`export ${nom}`, false, String(e).slice(0, 120));
       }
     }
+
+    // « Tout afficher » puis rechargement → retour à la date du jour (le défaut
+    // ne doit pas rester bloqué sur « toutes les dates » à cause de l'URL)
+    await page.locator('#tout-afficher').click();
+    await page.waitForTimeout(300);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await attendreDonnees(page);
+    const dateReload = await page.evaluate(() => window.__carte.state.date);
+    assert('« Tout afficher » + rechargement → aujourd\'hui sélectionné', dateReload === aujourdhui, dateReload);
+
+    // Bouton « Aujourd'hui » : depuis une autre date, retour au jour courant
+    await page.evaluate(() => { location.hash = '#date=2026-12-25'; });
+    await page.waitForTimeout(600);
+    await page.locator('#btn-aujourdhui').click();
+    await page.waitForTimeout(400);
+    const dateBtn = await page.evaluate(() => window.__carte.state.date);
+    assert('bouton « Aujourd\'hui » → date du jour', dateBtn === aujourdhui, dateBtn);
 
     // Restauration d'état depuis le hash — navigation complète (paramètre factice
     // pour éviter une navigation même-document qui ne recharge pas la page)

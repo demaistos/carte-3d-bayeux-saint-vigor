@@ -91,11 +91,13 @@ function restaurerEtatURL() {
   if (champ) champ.value = state.query;
 }
 
-/** Répercute l'état courant dans le hash (URL partageable). */
+/** Répercute l'état courant dans le hash (URL partageable).
+ *  Une date nulle (« Tout afficher ») n'est PAS sérialisée : au rechargement
+ *  on retombe sur le défaut, c'est-à-dire la date du jour sélectionnée. */
 let hashInterne = false;
 function majHash() {
   const h = etatVersHash({
-    date: state.suivreDate ? undefined : (state.date ?? 'tout'),
+    date: state.suivreDate ? undefined : (state.date || undefined),
     query: state.query,
     focus: state.focus,
     ...state.couches,
@@ -453,6 +455,27 @@ function majFiltreActif() {
   if (state.query) parts.push('🔍 « ' + state.query + ' »');
   el.textContent = parts.length ? 'Filtre actif : ' + parts.join(' · ') + ' — cliquez « Tout afficher » pour tout voir' : '';
   el.classList.toggle('hidden', parts.length === 0);
+  // Indicateur de date TOUJOURS visible dans l'en-tête : on voit d'un coup
+  // d'œil quelle date est sélectionnée (aujourd'hui par défaut).
+  const d = document.getElementById('date-affichage');
+  if (d) {
+    d.textContent = state.date
+      ? (state.suivreDate
+          ? `📅 Date affichée : aujourd'hui — ${fmtDate(state.date)}`
+          : `📅 Date affichée : ${fmtDate(state.date)}`)
+      : '📅 Date affichée : toutes les dates';
+    d.classList.toggle('toutes', !state.date);
+  }
+}
+
+/** Bouton « Aujourd'hui » : revient à la date du jour sélectionnée. */
+function allerAujourdhui() {
+  state.date = aujourdhuiISO();
+  state.suivreDate = true;
+  state.focus = null;
+  state.dernierHash = '';
+  appliquerFiltres();
+  majHash();
 }
 
 /* --- Listes latérales --- */
@@ -727,6 +750,7 @@ function câblerInterface() {
   });
 
   document.getElementById('refresh').addEventListener('click', rafraichirDonnees);
+  document.getElementById('btn-aujourdhui').addEventListener('click', allerAujourdhui);
 
   // Exports
   document.getElementById('export-geojson').addEventListener('click', exporterGeoJSON);

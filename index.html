@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link href="vendor/maplibre/maplibre-gl.css" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/style.css?v=8" />
 </head>
 <body>
   <div id="map" role="application" aria-label="Carte interactive 3D de Bayeux et Saint-Vigor-le-Grand"></div>
@@ -21,6 +21,7 @@
       <h1>Bayeux · Saint-Vigor-le-Grand</h1>
       <p class="subtitle">Carte 3D — travaux &amp; événements en temps réel</p>
       <p class="maj">Dernière mise à jour : <span id="maj" aria-live="polite">—</span></p>
+      <p class="date-affichage" id="date-affichage" aria-live="polite">📅 Date affichée : …</p>
     </header>
 
     <p id="bandeau-erreur" class="bandeau-erreur hidden" role="alert"></p>
@@ -43,6 +44,7 @@
       </p>
       <div class="btns">
         <button id="refresh" aria-label="Rafraîchir les données">🔄 Rafraîchir</button>
+        <button id="btn-aujourdhui" title="Revenir à la date du jour sélectionnée">📅 Aujourd'hui</button>
         <button id="tout-afficher" title="Tout afficher (ignore la date et la recherche)">Tout afficher</button>
       </div>
       <div class="btns exports" role="group" aria-label="Exporter les éléments affichés">
@@ -87,7 +89,7 @@
   </div>
 
   <script type="module" src="js/maplibre-loader.js"></script>
-  <script src="js/style-clair.js?v=7"></script>
-  <script type="module" src="js/app.js?v=46"></script>
+  <script src="js/style-clair.js?v=8"></script>
+  <script type="module" src="js/app.js?v=47"></script>
 </body>
 </html>
