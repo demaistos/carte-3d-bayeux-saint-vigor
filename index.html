@@ -11,7 +11,7 @@
   <link rel="modulepreload" href="vendor/maplibre/maplibre-gl.mjs" fetchpriority="high" />
   <link rel="modulepreload" href="js/lib/commun.js" />
   <link href="vendor/maplibre/maplibre-gl.css" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=10" />
+  <link rel="stylesheet" href="css/style.css?v=11" />
 </head>
 <body>
   <div id="map" role="application" aria-label="Carte interactive 3D de Bayeux et Saint-Vigor-le-Grand"></div>
@@ -85,6 +85,7 @@
           <strong id="cal-titre"></strong>
           <button id="cal-suiv" aria-label="Mois suivant">›</button>
         </div>
+        <p id="cal-aucune-date" class="cal-aucune-date hidden" aria-live="polite">Toutes les dates sont affichées. Choisissez un jour ou cliquez sur « Aujourd’hui ».</p>
         <div class="cal-jours" aria-hidden="true">
           <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
         </div>
@@ -105,6 +106,6 @@
 
   <script type="module" src="js/maplibre-loader.js"></script>
   <script src="js/style-clair.js?v=8"></script>
-  <script type="module" src="js/app.js?v=49"></script>
+  <script type="module" src="js/app.js?v=50"></script>
 </body>
 </html>

@@ -141,6 +141,31 @@ console.log(`\n=== A. ${URL_LOCALE} — chargement et interactions ===`);
     const nbJours = await page.locator('#cal-grille .cal-jour:not(.vide)').count();
     assert('calendrier rendu', nbJours >= 28, `${nbJours} jours`);
     await page.screenshot({ path: path.join(SHOTS, '05-calendrier.png') });
+    const selectionDefaut = await page.locator('.cal-jour.selectionne').allTextContents();
+    assert('jour courant sélectionné dans le calendrier',
+      selectionDefaut.length === 1 && Number(selectionDefaut[0]) === Number(aujourdhui.slice(8)),
+      selectionDefaut.join(', '));
+
+    // Une date d'un autre mois doit ouvrir le bon mois et surligner le bon jour.
+    await page.evaluate(() => { location.hash = '#date=2026-11-15'; });
+    await page.waitForTimeout(400);
+    const syncNovembre = await page.evaluate(() => ({
+      mois: window.__carte.state.calMois.getMonth(),
+      annee: window.__carte.state.calMois.getFullYear(),
+      selection: document.querySelector('.cal-jour.selectionne')?.textContent,
+    }));
+    assert('date URL : mois et jour synchronisés',
+      syncNovembre.mois === 10 && syncNovembre.annee === 2026 && syncNovembre.selection === '15',
+      JSON.stringify(syncNovembre));
+    await page.locator('#btn-aujourdhui').click();
+    await page.waitForTimeout(400);
+    const syncAujourdhui = await page.evaluate(() => ({
+      mois: window.__carte.state.calMois.getMonth(),
+      selection: document.querySelector('.cal-jour.selectionne')?.textContent,
+    }));
+    assert('bouton Aujourd’hui : mois et jour resynchronisés',
+      syncAujourdhui.mois === Number(aujourdhui.slice(5, 7)) - 1 && syncAujourdhui.selection === aujourdhui.slice(8),
+      JSON.stringify(syncAujourdhui));
 
     // Toggles
     await page.locator('#toggle-satellite').check();
@@ -195,6 +220,8 @@ console.log(`\n=== A. ${URL_LOCALE} — chargement et interactions ===`);
     // ne doit pas rester bloqué sur « toutes les dates » à cause de l'URL)
     await page.locator('#tout-afficher').click();
     await page.waitForTimeout(300);
+    assert('mode « toutes les dates » explicité dans le calendrier',
+      await page.locator('#cal-aucune-date').isVisible());
     await page.reload({ waitUntil: 'domcontentloaded' });
     await attendreDonnees(page);
     const dateReload = await page.evaluate(() => window.__carte.state.date);

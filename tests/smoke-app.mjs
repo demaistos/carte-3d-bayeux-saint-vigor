@@ -154,4 +154,20 @@ const flush = async () => { for (let i = 0; i < 20; i++) await new Promise(r => 
   console.log(`✅ Scénario 2 (19/12 + « marche ») : recherche restaurée, ${nbEvents} événement(s), filtre voies correct.`);
 }
 
+/* ---------- Scénario 3 : le mois suit la date et le bouton Aujourd’hui ---------- */
+{
+  const monde = reinitialiserMonde('#date=2026-11-15');
+  await import('../js/app.js?scenario=3');
+  assert.equal(window.__carte.state.date, '2026-11-15');
+  assert.equal(window.__carte.state.calMois.getMonth(), 10, 'novembre affiché pour une date de novembre');
+  assert.equal(window.__carte.state.calMois.getFullYear(), 2026);
+  const clic = monde.elements.get('btn-aujourdhui').listeners.click?.[0];
+  assert.ok(clic, 'bouton Aujourd’hui câblé');
+  clic();
+  const maintenant = new Date();
+  assert.equal(window.__carte.state.calMois.getMonth(), maintenant.getMonth(), 'retour au mois courant');
+  assert.equal(window.__carte.state.calMois.getFullYear(), maintenant.getFullYear());
+  console.log('✅ Scénario 3 : mois synchronisé avec la date URL et le bouton Aujourd’hui.');
+}
+
 console.log('\n✅ Test de fumée : application initialisée sans erreur, pipeline données → rendu validé.');

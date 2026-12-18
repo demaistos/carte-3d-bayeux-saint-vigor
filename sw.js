@@ -1,11 +1,11 @@
-/* Service worker — Carte 3D Bayeux v3.
+/* Service worker — Carte 3D Bayeux v4.
  * - HTML : réseau d'abord (toujours la bonne version), repli cache hors-ligne.
  * - Statique : cache immédiat + revalidation réseau en arrière-plan.
  * - Données sans ETag : réseau d'abord, repli cache hors-ligne.
  * - Données avec If-None-Match : réseau direct afin de préserver les 304 et
  *   éviter de retélécharger les GeoJSON à chaque polling de 5 s.
  */
-const CACHE = 'bayeux-v3';
+const CACHE = 'bayeux-v4';
 const COQUILLE = [
   './',
   'index.html',

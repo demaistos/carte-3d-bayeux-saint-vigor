@@ -93,6 +93,14 @@ function init() {
   enregistrerServiceWorker();
 }
 
+function moisDeDate(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return null;
+  const [annee, mois, jour] = iso.split('-').map(Number);
+  const date = new Date(annee, mois - 1, jour, 12);
+  if (date.getFullYear() !== annee || date.getMonth() !== mois - 1 || date.getDate() !== jour) return null;
+  return date;
+}
+
 function restaurerEtatURL() {
   clearTimeout(minuteurRecherche);
   minuteurRecherche = null;
@@ -100,6 +108,8 @@ function restaurerEtatURL() {
   if (e.date === 'tout') { state.date = null; state.suivreDate = false; }
   else if (e.date) { state.date = e.date; state.suivreDate = false; }
   else { state.date = aujourdhuiISO(); state.suivreDate = true; }
+  const moisSelectionne = moisDeDate(state.date);
+  if (moisSelectionne) state.calMois = moisSelectionne;
   state.query = e.query ?? '';
   state.focus = e.focus ?? null;
   for (const k of Object.keys(DEFAUTS_COUCHES)) {
@@ -391,7 +401,15 @@ async function rafraichirDonnees() {
     if (!travaux && !events) return; // 304 des deux côtés : rien n'a changé
     if (travaux) state.travaux = travaux.features;
     if (events) state.evenements = events.features;
-    if (state.suivreDate) state.date = aujourdhuiISO(); // la date suit le jour courant
+    if (state.suivreDate) {
+      const jour = aujourdhuiISO();
+      // Ne changer de mois qu'au vrai changement de jour : ne pas interrompre
+      // l'utilisateur qui consulte un autre mois entre deux polls.
+      if (state.date !== jour) {
+        state.date = jour;
+        state.calMois = moisDeDate(jour) || state.calMois;
+      }
+    }
     document.getElementById('maj').textContent = new Date().toLocaleTimeString('fr-FR');
     masquerErreur();
     notifierNouveautes();
@@ -491,6 +509,7 @@ function majFiltreActif() {
 /** Bouton « Aujourd'hui » : revient à la date du jour sélectionnée. */
 function allerAujourdhui() {
   state.date = aujourdhuiISO();
+  state.calMois = moisDeDate(state.date) || state.calMois;
   state.suivreDate = true;
   state.focus = null;
   state.dernierHash = '';
@@ -573,6 +592,8 @@ function appliquerFocus() {
 /* --- Calendrier --- */
 function remplirCalendrier() {
   const m = state.calMois;
+  const avisToutesDates = document.getElementById('cal-aucune-date');
+  if (avisToutesDates) avisToutesDates.classList.toggle('hidden', Boolean(state.date));
   document.getElementById('cal-titre').textContent =
     m.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
   const grille = document.getElementById('cal-grille');

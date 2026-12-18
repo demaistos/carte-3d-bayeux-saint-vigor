@@ -495,3 +495,15 @@ body.sombre #btn-aujourdhui { color: #fff; background: #2e7d32; }
 @media (prefers-reduced-motion: reduce) {
   #panel, #panel-toggle { transition: none; }
 }
+
+.cal-aucune-date {
+  margin: 0 0 8px;
+  padding: 7px 9px;
+  color: #66530a;
+  background: #fff7d6;
+  border: 1px solid #ead98a;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+body.sombre .cal-aucune-date { color: #f0dfa0; background: #4a3f1a; border-color: #6b5d24; }

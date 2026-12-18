@@ -53,8 +53,10 @@ recalculée à chaque cycle (pas de bug après minuit).
 - **Modèle de dates riche** : `debut`/`fin`, `dates[]` (jours explicites),
   `exceptions[]` (jours exclus, ex. son et lumière sauf 24/25/31 déc. et 1er janv.),
   `horaires`, `recurrence`, `sens`.
-- **Calendrier** filtrable par date, **recherche** insensible aux accents et à la
-  casse (multi-mots = ET), **focus** sur un élément au clic.
+- **Calendrier** filtrable par date, avec mois synchronisé sur la date de l'URL
+  et le bouton « Aujourd’hui » ; le mode « toutes les dates » est explicité.
+  **Recherche** insensible aux accents et à la casse (multi-mots = ET), **focus**
+  sur un élément au clic.
 - **Exports intégrés** de la vue courante : 📤 GeoJSON · 📊 CSV (Excel) ·
   📅 iCal (.ics) · 🖼️ PNG.
 - **URL partageable** : date, recherche, focus et couches sont encodés dans le
@@ -63,7 +65,7 @@ recalculée à chaque cycle (pas de bug après minuit).
 - **🌙 Mode sombre** (UI sombre + filtre CSS sur le canvas vectoriel, préservé en
   mode satellite) et **🛰️ mode satellite** (imagerie Esri + bâtiments 3D).
 - **Fiche détaillée** (modale ⓘ) : description, voies, étendue, réf. d'arrêté.
-- **PWA** : manifest + service worker v3 (statique revalidé en arrière-plan,
+- **PWA** : manifest + service worker v4 (statique revalidé en arrière-plan,
   données en réseau d'abord avec repli hors-ligne, vraies réponses ETag/304
   préservées) → installable et consultable hors-ligne.
 - **Accessibilité** : libellés ARIA, navigation clavier (listes, calendrier,
@@ -147,7 +149,7 @@ node tests/sw-cache.mjs          # cache PWA, contours locaux et vrais 304
   le tas JS, les tâches longues et les frames pendant une animation. Écrit
   `verification/perf-<label>.json` ; les seuils dépendent du matériel.
 - **`tests/sw-cache.mjs`** : vérifie dans Chrome que le service worker contrôle
-  la page, que `bayeux-v3` est actif, qu'une requête conditionnelle reçoit un
+  la page, que `bayeux-v4` est actif, qu'une requête conditionnelle reçoit un
   vrai 304 sans corps et qu'aucun appel à geo.api.gouv.fr n'est fait.
 
 ### Performances mesurées
