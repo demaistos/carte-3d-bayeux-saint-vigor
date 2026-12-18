@@ -486,12 +486,136 @@
     "type": "LineString",
     "coordinates": [
      [
-      -0.6956,
-      49.275
+      -0.7012573,
+      49.2768577
      ],
      [
-      -0.6989,
-      49.2762
+      -0.7010426,
+      49.2767949
+     ],
+     [
+      -0.7008386,
+      49.2767351
+     ],
+     [
+      -0.7003857,
+      49.2766027
+     ],
+     [
+      -0.6994967,
+      49.276312
+     ],
+     [
+      -0.6994497,
+      49.2762973
+     ],
+     [
+      -0.6993315,
+      49.2762602
+     ],
+     [
+      -0.6991344,
+      49.2761984
+     ],
+     [
+      -0.6989552,
+      49.2761504
+     ],
+     [
+      -0.6989267,
+      49.2761383
+     ],
+     [
+      -0.6989047,
+      49.2761263
+     ],
+     [
+      -0.6988896,
+      49.2761017
+     ],
+     [
+      -0.6988682,
+      49.276067
+     ],
+     [
+      -0.6986783,
+      49.2760242
+     ],
+     [
+      -0.6986066,
+      49.276017
+     ],
+     [
+      -0.6985715,
+      49.2760134
+     ],
+     [
+      -0.6984917,
+      49.2759947
+     ],
+     [
+      -0.698144,
+      49.2758754
+     ],
+     [
+      -0.6978492,
+      49.2757717
+     ],
+     [
+      -0.6977459,
+      49.2757359
+     ],
+     [
+      -0.6975081,
+      49.2756549
+     ],
+     [
+      -0.6962229,
+      49.2752172
+     ],
+     [
+      -0.695993,
+      49.2751389
+     ],
+     [
+      -0.6957827,
+      49.2750702
+     ],
+     [
+      -0.6952903,
+      49.2748989
+     ],
+     [
+      -0.6949389,
+      49.2747918
+     ],
+     [
+      -0.6947988,
+      49.2747585
+     ],
+     [
+      -0.6944362,
+      49.2746652
+     ],
+     [
+      -0.6939474,
+      49.2745313
+     ],
+     [
+      -0.6938894,
+      49.2745131
+     ],
+     [
+      -0.6935931,
+      49.2744307
+     ],
+     [
+      -0.6925458,
+      49.2741394
+     ],
+     [
+      -0.6923322,
+      49.27408
      ]
     ]
    },
@@ -499,7 +623,7 @@
     "id": "a11",
     "titre": "Piétonisation rue Saint-Jean",
     "statut": "fermee",
-    "description": "Rue Saint-Jean piétonnisée du 1er avril au 31 décembre 2026. — Réf. AM SG2026-273. Source : https://www.bayeux.fr/fr/arretes-municipaux",
+    "description": "Arrêté AM SG2026-273, article 1 : circulation et stationnement strictement interdits sur toute la rue Saint-Jean du 1er avril au 31 décembre 2026, de 10h30 à 4h45. Article 2 : circulation réservée aux piétons et aux vélos à allure modérée. Article 3 : dérogations pour le service public et les riverains. Tracé OSM local des ways 1468824151, 33267544 et 34260356. Source : https://www.bayeux.fr/fr/arretes-municipaux",
     "lieu": "Bayeux, rue Saint-Jean",
     "debut": "2026-04-01",
     "fin": "2026-12-31",
@@ -509,7 +633,8 @@
      "Rue Saint-Jean"
     ],
     "circulation": "fermee",
-    "etendue": "tronçon"
+    "etendue": "voie",
+    "horaires": "10h30–04h45 ; borne rétractable baissée de 04h45 à 10h30 pour les livraisons"
    }
   },
   {

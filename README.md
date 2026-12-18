@@ -111,6 +111,7 @@ package.json            type module + scripts npm (start, test, test:e2e…)
 npm test               # 18 tests unitaires + test de fumée (stubs) + validation GeoJSON
 npm run test:e2e       # vérification E2E réelle avec Playwright (Chrome headless WebGL)
 npm run validate       # validation des GeoJSON seule
+node tests/shot-saint-jean.mjs  # tracé OSM rouge + extrémités, captures Playwright
 ```
 
 - **`tests/commun.test.mjs`** : 18 tests unitaires de la logique pure.
@@ -127,6 +128,10 @@ npm run validate       # validation des GeoJSON seule
   serveur local lancé (`npm start`). Ce E2E a déjà trouvé un vrai bug : les
   étiquettes travaux/événements sans `text-font` réclamaient la police par
   défaut absente d'OpenFreeMap (404 glyphes → étiquettes invisibles).
+- **`tests/shot-saint-jean.mjs`** : vérifie que la rue Saint-Jean est repeinte
+  en rouge sur les géométries OSM, sans ancien segment approximatif, et que ses
+  deux extrémités sont présentes à moins de 2 m près. Quatre captures dans
+  `verification/` (vue d'ensemble, détail et deux extrémités).
 
 ### Cache OSM local pour les audits
 
