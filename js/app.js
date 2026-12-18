@@ -36,6 +36,7 @@ const state = {
   dernierHash: '',
   etags: {},        // ETag par URL (requêtes conditionnelles)
   paintOriginaux: {}, // opacités d'origine des aplats (mode satellite)
+  paintOriginauxPret: false, // évite d'écraser le LOD avant sa capture au load
   couches: { ...DEFAUTS_COUCHES },
   idsConnus: new Set(),
   premiereCharge: true,
@@ -143,13 +144,13 @@ function majHash() {
 /* ============================ Chargement de la carte ============================ */
 
 async function auChargement() {
-  map.jumpTo({ pitch: 55, bearing: -20 });
-
-  // Mémorise les opacités d'origine des aplats (restaurées hors mode satellite)
+  // Capturer le LOD d'origine avant tout geste ou changement de couche.
   state.paintOriginaux = {};
-  for (const id of ['landcover_wood', 'landuse_residential', 'park', 'water']) {
+  for (const id of ['landcover_wood', 'landuse_residential', 'park', 'water', 'building']) {
     if (map.getLayer(id)) state.paintOriginaux[id] = map.getPaintProperty(id, 'fill-opacity');
   }
+  state.paintOriginauxPret = true;
+  map.jumpTo({ pitch: 55, bearing: -20 });
 
   map.addSource('travaux', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addSource('evenements', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -682,10 +683,17 @@ function appliquerCouches() {
     if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', v(state.couches.evenements));
   }
   for (const l of ['building-3d', 'monuments-3d']) {
-    // Les quelques monuments restent visibles ; les milliers de bâtiments
-    // génériques et les labels secondaires sont restaurés à la fin du geste.
+    // Les quelques monuments restent visibles ; l'extrusion générique est
+    // allégée pendant le geste et restaurée à la fin.
     const visible = state.couches['3d'] && (l === 'monuments-3d' || !state.enMouvement);
     if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', v(visible));
+  }
+  if (state.paintOriginauxPret && map.getLayer('building')) {
+    // Ne jamais laisser les bâtiments disparaître : pendant un geste ou quand
+    // la 3D est désactivée, leurs empreintes 2D restent pleinement visibles.
+    const empreintesSeules = state.enMouvement || !state.couches['3d'];
+    const opaciteLOD = state.paintOriginaux.building ?? 1;
+    map.setPaintProperty('building', 'fill-opacity', empreintesSeules ? 1 : opaciteLOD);
   }
   for (const l of COUCHES_SECONDAIRES_MOUVEMENT) {
     if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', v(!state.enMouvement));

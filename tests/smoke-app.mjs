@@ -60,9 +60,14 @@ function reinitialiserMonde(hash = '') {
     addSource(id) { appels.addSource.push(id); this.sources[id] = { setData() {} }; }
     getSource(id) { return this.sources[id]; }
     addLayer(l) { appels.addLayer.push(l.id); this.layers[l.id] = l; }
-    getLayer(id) { return this.layers[id]; }
+    getLayer(id) { return this.layers[id] || this.opts.style?.layers?.find(l => l.id === id); }
     setFilter(id, f) { appels.setFilter.push([id, f]); }
-    setPaintProperty(id, k, v) { appels.setPaintProperty.push([id, k, v]); }
+    setPaintProperty(id, k, v) {
+      appels.setPaintProperty.push([id, k, v]);
+      const layer = this.getLayer(id);
+      if (layer) { layer.paint ??= {}; layer.paint[k] = v; }
+    }
+    getPaintProperty(id, k) { return this.getLayer(id)?.paint?.[k]; }
     setLayoutProperty() {}
     getCanvas() { return { style: {}, toDataURL: () => 'data:image/png;base64,x' }; }
   }
@@ -120,6 +125,20 @@ const flush = async () => { for (let i = 0; i < 20; i++) await new Promise(r => 
   assert.equal(monde.appels.mapOptions.fadeDuration, 0, 'fondu des tuiles désactivé');
   assert.equal(monde.appels.mapOptions.pixelRatio, 1, 'ratio de pixels plafonné');
   assert.ok(monde.appels.mapOptions.maxTileCacheSize <= 256, 'cache de tuiles borné');
+
+  const map = window.__carte.map;
+  const lodInitial = map.getPaintProperty('building', 'fill-opacity');
+  assert.ok(Array.isArray(lodInitial), 'LOD 2D/3D initial capturé');
+  for (const cb of monde.handlers.movestart || []) cb();
+  assert.equal(map.getPaintProperty('building', 'fill-opacity'), 1, 'empreintes 2D visibles pendant le geste');
+  for (const cb of monde.handlers.moveend || []) cb();
+  assert.deepEqual(map.getPaintProperty('building', 'fill-opacity'), lodInitial, 'LOD restauré après le geste');
+  const toggle3d = monde.elements.get('toggle-3d').listeners.change?.[0];
+  toggle3d({ target: { checked: false } });
+  assert.equal(map.getPaintProperty('building', 'fill-opacity'), 1, 'empreintes 2D visibles quand la 3D est coupée');
+  toggle3d({ target: { checked: true } });
+  assert.deepEqual(map.getPaintProperty('building', 'fill-opacity'), lodInitial, 'LOD restauré quand la 3D est réactivée');
+
   const filtreVoies = monde.appels.setFilter.find(([id]) => id === 'travaux-voies');
   assert.ok(filtreVoies, 'filtre des voies appliqué');
   const filtreJSON = JSON.stringify(filtreVoies[1]);

@@ -182,8 +182,50 @@ console.log(`\n=== A. ${URL_LOCALE} — chargement et interactions ===`);
 
     await page.locator('#toggle-3d').uncheck();
     await page.waitForTimeout(600);
+    const sans3d = await page.evaluate(() => {
+      const map = window.__carte.map;
+      return {
+        opacite: map.getPaintProperty('building', 'fill-opacity'),
+        batiments: map.queryRenderedFeatures({ layers: ['building'] }).length,
+      };
+    });
+    assert('bâtiments 2D visibles quand la 3D est désactivée',
+      sans3d.opacite === 1 && sans3d.batiments > 0, JSON.stringify(sans3d));
     await page.locator('#toggle-3d').check();
-    ok('toggle 3D off/on sans erreur');
+    await page.waitForTimeout(600);
+    ok('toggle 3D off/on sans disparition des bâtiments');
+
+    // Pendant un geste, les empreintes 2D doivent rester rendues ; à l'arrêt,
+    // l'extrusion et le LOD d'origine doivent être restaurés.
+    const lodInitial = await page.evaluate(() => window.__carte.map.getPaintProperty('building', 'fill-opacity'));
+    await page.evaluate(() => {
+      const map = window.__carte.map;
+      window.__batimentsPendant = null;
+      map.once('movestart', () => {
+        window.__batimentsPendant = {
+          opacite: map.getPaintProperty('building', 'fill-opacity'),
+          batiments: map.queryRenderedFeatures({ layers: ['building'] }).length,
+        };
+      });
+      map.panBy([160, 100], { duration: 1200 });
+    });
+    await page.waitForFunction(() => window.__batimentsPendant !== null, null, { timeout: 4000 });
+    const pendant = await page.evaluate(() => window.__batimentsPendant);
+    assert('bâtiments toujours visibles pendant le déplacement',
+      pendant.opacite === 1 && pendant.batiments > 0, JSON.stringify(pendant));
+    await page.screenshot({ path: path.join(SHOTS, '20-batiments-pendant.png') });
+    await page.waitForFunction(() => !window.__carte.state.enMouvement, null, { timeout: 6000 });
+    const apres = await page.evaluate(() => {
+      const map = window.__carte.map;
+      return {
+        opacite: map.getPaintProperty('building', 'fill-opacity'),
+        visibility3d: map.getLayoutProperty('building-3d', 'visibility'),
+      };
+    });
+    assert('3D et LOD restaurés après le déplacement',
+      apres.visibility3d === 'visible' && JSON.stringify(apres.opacite) === JSON.stringify(lodInitial),
+      JSON.stringify(apres));
+    await page.screenshot({ path: path.join(SHOTS, '21-batiments-apres.png') });
 
     // Exports (téléchargements réels) — section secondaire du nouveau menu
     if (!await page.locator('#options').evaluate(el => el.open)) {

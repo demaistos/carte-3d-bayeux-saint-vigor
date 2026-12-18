@@ -45,7 +45,7 @@ try {
   });
 
   assert.equal(resultat.controle, true);
-  assert.ok(resultat.caches.includes('bayeux-v4'), `caches trouvés : ${resultat.caches.join(', ')}`);
+  assert.ok(resultat.caches.includes('bayeux-v5'), `caches trouvés : ${resultat.caches.join(', ')}`);
   assert.ok(resultat.etag, 'ETag présent sur la réponse initiale');
   assert.equal(resultat.statutConditionnel, 304, 'le polling conditionnel doit recevoir un vrai 304');
   assert.equal(resultat.octetsConditionnels, 0, 'un 304 ne retélécharge pas le GeoJSON');

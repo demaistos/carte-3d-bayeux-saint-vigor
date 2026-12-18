@@ -65,7 +65,7 @@ recalculée à chaque cycle (pas de bug après minuit).
 - **🌙 Mode sombre** (UI sombre + filtre CSS sur le canvas vectoriel, préservé en
   mode satellite) et **🛰️ mode satellite** (imagerie Esri + bâtiments 3D).
 - **Fiche détaillée** (modale ⓘ) : description, voies, étendue, réf. d'arrêté.
-- **PWA** : manifest + service worker v4 (statique revalidé en arrière-plan,
+- **PWA** : manifest + service worker v5 (statique revalidé en arrière-plan,
   données en réseau d'abord avec repli hors-ligne, vraies réponses ETag/304
   préservées) → installable et consultable hors-ligne.
 - **Accessibilité** : libellés ARIA, navigation clavier (listes, calendrier,
@@ -73,9 +73,10 @@ recalculée à chaque cycle (pas de bug après minuit).
 - **Menu intégré v2** : panneau repliable sur desktop et mobile, couches
   rapides, options/exports dans une section dépliante et date flottante toujours
   visible. Sur mobile, le panneau devient une bottom-sheet.
-- **Rendu adaptatif** : ratio de pixels plafonné, 3D et labels secondaires
-  allégés pendant les gestes puis restaurés, export PNG à la demande, recherche
-  temporisée et calendrier construit seulement lorsqu'il est visible.
+- **Rendu adaptatif** : ratio de pixels plafonné, empreintes 2D toujours
+  visibles pendant les gestes ou quand la 3D est coupée, extrusion et labels
+  restaurés à l'arrêt, export PNG à la demande, recherche temporisée et
+  calendrier construit seulement lorsqu'il est visible.
 - **Monuments 3D détaillés** : cathédrale Notre-Dame reconstruite partie par partie
   depuis OSM (nef 22 m, tours 60 m, flèche 76,5 m), extrusion générique masquée
   dessous. LOD : fondu des extrusions entre z14 et z15.
@@ -149,7 +150,7 @@ node tests/sw-cache.mjs          # cache PWA, contours locaux et vrais 304
   le tas JS, les tâches longues et les frames pendant une animation. Écrit
   `verification/perf-<label>.json` ; les seuils dépendent du matériel.
 - **`tests/sw-cache.mjs`** : vérifie dans Chrome que le service worker contrôle
-  la page, que `bayeux-v4` est actif, qu'une requête conditionnelle reçoit un
+  la page, que `bayeux-v5` est actif, qu'une requête conditionnelle reçoit un
   vrai 304 sans corps et qu'aucun appel à geo.api.gouv.fr n'est fait.
 
 ### Performances mesurées
@@ -165,7 +166,10 @@ avec rendu logiciel SwiftShader, viewport 1440×900 et DPR 1 :
 | Tâches longues initiales | 7 | **5** |
 
 Ces chiffres mesurent ce poste de test logiciel, pas une garantie sur tout
-matériel. Les optimisations principales sont : données affichées avant le décor
+matériel, et correspondent à l'optimisation initiale. Le correctif ultérieur qui
+garde les empreintes 2D visibles pendant les gestes privilégie volontairement la
+visibilité des bâtiments et peut réduire le fps mesuré. Les optimisations
+principales sont : données affichées avant le décor
 non critique, contours communaux locaux, buffer WebGL non conservé, couches
 coûteuses allégées pendant les gestes, ETag/304 préservés par le service worker,
 et DOM du calendrier/recherche allégé. Les mesures sont dans
