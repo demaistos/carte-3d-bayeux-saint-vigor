@@ -46,10 +46,10 @@ function reinitialiserMonde(hash = '') {
       return ['travaux', 'evenements', 'calendrier'].map(t => { const e = faireElement('tab-' + t); e.dataset.tab = t; return e; });
     },
   };
-  const appels = { addLayer: [], setFilter: [], setPaintProperty: [], addSource: [] };
+  const appels = { addLayer: [], setFilter: [], setPaintProperty: [], addSource: [], mapOptions: null };
   const handlers = {};
   class MapStub {
-    constructor(opts) { this.opts = opts; this.sources = {}; this.layers = {}; }
+    constructor(opts) { appels.mapOptions = opts; this.opts = opts; this.sources = {}; this.layers = {}; }
     on(...args) {
       const cb = args[args.length - 1];
       const key = args.length === 2 ? args[0] : args[1] + ':' + args[0];
@@ -78,10 +78,7 @@ function reinitialiserMonde(hash = '') {
   });
   const fetchStub = async (url) => {
     const u = String(url);
-    if (u.includes('geo.api.gouv.fr')) {
-      return reponseJSON({ nom: 'Bayeux', contour: { type: 'Polygon', coordinates: [[[-0.71, 49.27], [-0.69, 49.27], [-0.69, 49.28], [-0.71, 49.28], [-0.71, 49.27]]] } });
-    }
-    for (const f of ['travaux', 'evenements', 'monuments']) {
+    for (const f of ['travaux', 'evenements', 'monuments', 'communes']) {
       if (u.includes(`data/${f}.geojson`)) {
         return reponseJSON(JSON.parse(fs.readFileSync(path.join(RACINE, 'data', `${f}.geojson`), 'utf8')), `"${f}-etag"`);
       }
@@ -91,7 +88,7 @@ function reinitialiserMonde(hash = '') {
 
   Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true, writable: true });
   globalThis.document = documentStub;
-  globalThis.window = { addEventListener() {} };
+  globalThis.window = { addEventListener() {}, devicePixelRatio: 1 };
   globalThis.location = { hash, pathname: '/', protocol: 'http:', hostname: 'localhost' };
   globalThis.history = { replaceState() {} };
   globalThis.maplibregl = { Map: MapStub, Popup: PopupStub, NavigationControl: class {}, ScaleControl: class {} };
@@ -119,6 +116,10 @@ const flush = async () => { for (let i = 0; i < 20; i++) await new Promise(r => 
     assert.ok(couches.includes(id), `couche ${id} ajoutée`);
   }
 
+  assert.equal(monde.appels.mapOptions.preserveDrawingBuffer, false, 'buffer WebGL non conservé en permanence');
+  assert.equal(monde.appels.mapOptions.fadeDuration, 0, 'fondu des tuiles désactivé');
+  assert.equal(monde.appels.mapOptions.pixelRatio, 1, 'ratio de pixels plafonné');
+  assert.ok(monde.appels.mapOptions.maxTileCacheSize <= 256, 'cache de tuiles borné');
   const filtreVoies = monde.appels.setFilter.find(([id]) => id === 'travaux-voies');
   assert.ok(filtreVoies, 'filtre des voies appliqué');
   const filtreJSON = JSON.stringify(filtreVoies[1]);

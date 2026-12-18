@@ -135,6 +135,21 @@ if (monuments) {
   console.log(`monuments.geojson : ${monuments.features.length} features vérifiées`);
 }
 
+/* ---- communes.geojson (limites locales, sans appel externe au démarrage) ---- */
+const communes = charger('communes.geojson');
+if (communes) {
+  verifierIdsUniques('communes.geojson', communes);
+  for (const f of communes.features) {
+    const p = f.properties || {};
+    const id = f.id ?? p.code;
+    if (!p.code || !p.nom) err('communes.geojson', id, 'code et nom de commune requis');
+    if (!f.geometry || !['Polygon', 'MultiPolygon'].includes(f.geometry.type)) {
+      err('communes.geojson', id, 'un contour communal doit être un Polygon/MultiPolygon');
+    } else verifierCoordonnees('communes.geojson', id, f.geometry);
+  }
+  console.log(`communes.geojson : ${communes.features.length} contours vérifiés`);
+}
+
 /* ---- verdict ---- */
 if (erreurs.length) {
   console.error(`\n❌ ${erreurs.length} erreur(s) :`);

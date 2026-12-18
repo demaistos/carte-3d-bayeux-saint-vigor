@@ -160,7 +160,11 @@ console.log(`\n=== A. ${URL_LOCALE} — chargement et interactions ===`);
     await page.locator('#toggle-3d').check();
     ok('toggle 3D off/on sans erreur');
 
-    // Exports (téléchargements réels)
+    // Exports (téléchargements réels) — section secondaire du nouveau menu
+    if (!await page.locator('#options').evaluate(el => el.open)) {
+      await page.locator('#options summary').click();
+    }
+    await page.screenshot({ path: path.join(SHOTS, '10-options.png') });
     for (const [id, nom] of [['export-csv', 'bayeux-export.csv'], ['export-ics', 'bayeux-export.ics'], ['export-geojson', 'bayeux-export.geojson']]) {
       try {
         const [download] = await Promise.all([
@@ -171,6 +175,20 @@ console.log(`\n=== A. ${URL_LOCALE} — chargement et interactions ===`);
       } catch (e) {
         assert(`export ${nom}`, false, String(e).slice(0, 120));
       }
+    }
+    try {
+      const [download] = await Promise.all([
+        page.waitForEvent('download', { timeout: 8000 }),
+        page.locator('#export-png').click(),
+      ]);
+      const fichier = await download.path();
+      const png = fs.readFileSync(fichier);
+      const signature = png.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+      assert('export PNG réel sans buffer permanent',
+        download.suggestedFilename() === 'bayeux-carte.png' && signature && png.length > 20000,
+        `${download.suggestedFilename()} — ${png.length} octets`);
+    } catch (e) {
+      assert('export PNG réel sans buffer permanent', false, String(e).slice(0, 120));
     }
 
     // « Tout afficher » puis rechargement → retour à la date du jour (le défaut
@@ -206,11 +224,21 @@ console.log(`\n=== A. ${URL_LOCALE} — chargement et interactions ===`);
     assert('hashchange à chaud : filtre date = 12 déc.',
       (await page.locator('#filtre-actif').textContent()).includes('12'));
 
+    // Le panneau est aussi repliable sur desktop pour libérer la carte.
+    await page.locator('#panel-toggle').click();
+    await page.waitForTimeout(300);
+    assert('panneau repliable sur desktop',
+      await page.evaluate(() => document.body.classList.contains('panel-replie') && document.getElementById('panel').classList.contains('replie')));
+    await page.screenshot({ path: path.join(SHOTS, '11-desktop-replie.png') });
+    await page.locator('#panel-toggle').click();
+    await page.waitForTimeout(300);
+
     // Mobile
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(URL_LOCALE, { waitUntil: 'domcontentloaded' });
     await attendreDonnees(page);
     assert('bouton ☰ visible en mobile', await page.locator('#panel-toggle').isVisible());
+    await page.screenshot({ path: path.join(SHOTS, '08-mobile-open.png') });
     await page.locator('#panel-toggle').click();
     await page.waitForTimeout(400);
     assert('panneau repliable (classe replie)', await page.evaluate(() => document.getElementById('panel').classList.contains('replie')));

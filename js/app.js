@@ -4,7 +4,7 @@
  * par node --test tests/. Ce fichier ne fait que le câblage carte + DOM. */
 
 import {
-  CODES_INSEE, COULEURS_CIRC, COUL_EVENEMENT, PRIO_CIRC,
+  COULEURS_CIRC, COUL_EVENEMENT, PRIO_CIRC,
   echap, normaliser, aujourdhuiISO, fmtDate, actifLe, correspond, filtrer, badgeClass,
   circParVoie, listeVoies, filtreVoiesExpression, couleurVoiesExpression,
   popupHTML, itemListeHTML, exporterCSV, construireICS,
@@ -14,8 +14,14 @@ import {
 const CENTRE = [-0.6960, 49.2790]; // entre Bayeux et Saint-Vigor-le-Grand (au nord), décalé pour le panneau
 const ZOOM = 14.6;
 const POLL_MS = 5000;
+const RECHERCHE_DEBOUNCE_MS = 140;
 
 const DEFAUTS_COUCHES = { travaux: true, evenements: true, '3d': true, satellite: false, sombre: false, notif: false };
+const COUCHES_SECONDAIRES_MOUVEMENT = [
+  'poi-icons', 'highway-name-minor', 'highway-name-path',
+  'highway-shield-non-us', 'highway-shield-us-interstate', 'road_shield_us',
+  'waterway_line_label', 'water_name_point_label', 'water_name_line_label', 'label_other',
+];
 
 const state = {
   travaux: [],      // données brutes
@@ -24,6 +30,8 @@ const state = {
   date: aujourdhuiISO(), // date sélectionnée (null = tout)
   suivreDate: true, // true = la date suit le jour courant automatiquement
   focus: null,      // id de l'élément surligné au clic
+  onglet: 'travaux', // seul l'onglet visible est reconstruit
+  enMouvement: false, // allège les couches coûteuses pendant les gestes
   calMois: new Date(aujourdhuiISO() + 'T12:00:00'), // mois affiché dans le calendrier
   dernierHash: '',
   etags: {},        // ETag par URL (requêtes conditionnelles)
@@ -44,12 +52,14 @@ const RAYON_PX = ['interpolate', ['linear'], ['zoom'],
 
 let map = null;
 let minuteur = null;
+let minuteurRecherche = null;
 
 /* ============================ Initialisation ============================ */
 
 function init() {
   restaurerEtatURL();
 
+  const ratioNormal = Math.min(window.devicePixelRatio || 1, 1.5);
   map = new maplibregl.Map({
     container: 'map',
     center: CENTRE,
@@ -57,9 +67,13 @@ function init() {
     pitch: 55,
     bearing: -20,
     maxZoom: 19,
-    antialias: true,
+    antialias: false, // le rendu des lignes reste net, sans le coût MSAA permanent
+    pixelRatio: ratioNormal, // évite le ×4 sur écrans Retina
+    fadeDuration: 0, // pas d'animation de fondu qui maintient des frames inutiles
+    maxTileCacheSize: 256, // borne la mémoire sans gêner les allers-retours locaux
+    maxTileCacheZoomLevels: 3,
     renderWorldCopies: false, // moins de tuiles à rendre = navigation plus fluide
-    preserveDrawingBuffer: true, // nécessaire pour l'export PNG
+    preserveDrawingBuffer: false, // le buffer est capturé dans l'événement render, à la demande
     style: window.STYLE_CLAIR,
     attributionControl: true,
   });
@@ -71,6 +85,8 @@ function init() {
   window.__carte = { map, state };
 
   map.on('load', auChargement);
+  map.on('movestart', () => { state.enMouvement = true; appliquerCouches(); });
+  map.on('moveend', () => { state.enMouvement = false; appliquerCouches(); });
 
   câblerInterface();
   appliquerCouches();
@@ -78,6 +94,8 @@ function init() {
 }
 
 function restaurerEtatURL() {
+  clearTimeout(minuteurRecherche);
+  minuteurRecherche = null;
   const e = hashVersEtat(location.hash);
   if (e.date === 'tout') { state.date = null; state.suivreDate = false; }
   else if (e.date) { state.date = e.date; state.suivreDate = false; }
@@ -257,12 +275,12 @@ async function auChargement() {
     map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
   }
 
-  await chargerMonuments();
-  await restreindreZone();
-
+  // Chemin critique : les données utiles s'affichent avant le décor 3D et les
+  // limites communales, chargés ensuite en parallèle sans bloquer le polling.
   appliquerCouches();
   await rafraichirDonnees();
   demarrerPolling();
+  void Promise.allSettled([chargerMonuments(), restreindreZone()]).then(() => appliquerCouches());
 }
 
 /** Monuments 3D détaillés (cathédrale) + masque de l'extrusion OSM générique dessous. */
@@ -305,12 +323,14 @@ async function chargerMonuments() {
 /* --- Découpe de la carte sur les limites des deux communes (aplat blanc hors zone) --- */
 async function restreindreZone() {
   try {
-    const geometries = [];
+    const locales = await fetch('data/communes.geojson').then(res => {
+      if (!res.ok) throw new Error(`HTTP ${res.status} sur data/communes.geojson`);
+      return res.json();
+    });
+    const geometries = locales.features.map(f => ({ nom: f.properties.nom, geometry: f.geometry }));
     const rings = [];
-    for (const code of CODES_INSEE) {
-      const r = await fetch(`https://geo.api.gouv.fr/communes/${code}?fields=nom,contour`).then(res => res.json());
-      geometries.push({ nom: r.nom, geometry: r.contour });
-      const polys = r.contour.type === 'Polygon' ? [r.contour.coordinates] : r.contour.coordinates;
+    for (const g of geometries) {
+      const polys = g.geometry.type === 'Polygon' ? [g.geometry.coordinates] : g.geometry.coordinates;
       for (const poly of polys) rings.push(poly[0]);
     }
     const big = [[-5, 40], [15, 40], [15, 55], [-5, 55], [-5, 40]];
@@ -442,7 +462,7 @@ function appliquerFiltres() {
       map.getSource('evenements').setData({ type: 'FeatureCollection', features: fe });
     }
     remplirListes(ft, fe);
-    remplirCalendrier();
+    if (state.onglet === 'calendrier') remplirCalendrier();
     majFiltreActif();
     appliquerFocus();
   }
@@ -641,7 +661,13 @@ function appliquerCouches() {
     if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', v(state.couches.evenements));
   }
   for (const l of ['building-3d', 'monuments-3d']) {
-    if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', v(state.couches['3d']));
+    // Les quelques monuments restent visibles ; les milliers de bâtiments
+    // génériques et les labels secondaires sont restaurés à la fin du geste.
+    const visible = state.couches['3d'] && (l === 'monuments-3d' || !state.enMouvement);
+    if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', v(visible));
+  }
+  for (const l of COUCHES_SECONDAIRES_MOUVEMENT) {
+    if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', v(!state.enMouvement));
   }
   if (map.getLayer('satellite')) {
     map.setLayoutProperty('satellite', 'visibility', v(state.couches.satellite));
@@ -693,12 +719,16 @@ function exporterICSf() {
   telecharger('bayeux-export.ics', construireICS(featuresVisibles()), 'text/calendar;charset=utf-8');
 }
 function exporterPNG() {
-  // preserveDrawingBuffer: true → le canvas conserve la dernière image rendue
-  const url = map.getCanvas().toDataURL('image/png');
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'bayeux-carte.png';
-  a.click();
+  // Avec preserveDrawingBuffer:false, la capture doit avoir lieu dans le même
+  // tour que le dessin WebGL. On demande une frame puis on exporte dans render.
+  map.once('render', () => {
+    const url = map.getCanvas().toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'bayeux-carte.png';
+    a.click();
+  });
+  map.triggerRepaint();
 }
 
 /* ============================ Câblage de l'interface ============================ */
@@ -714,12 +744,19 @@ function câblerInterface() {
   });
 
   document.getElementById('recherche').addEventListener('input', (e) => {
-    state.query = e.target.value.trim();
-    appliquerFiltres();
-    majHash();
+    const valeur = e.target.value.trim();
+    clearTimeout(minuteurRecherche);
+    minuteurRecherche = setTimeout(() => {
+      state.query = valeur;
+      appliquerFiltres();
+      majHash();
+      minuteurRecherche = null;
+    }, RECHERCHE_DEBOUNCE_MS);
   });
 
   document.getElementById('tout-afficher').addEventListener('click', () => {
+    clearTimeout(minuteurRecherche);
+    minuteurRecherche = null;
     state.query = '';
     state.date = null;
     state.suivreDate = false;
@@ -771,7 +808,11 @@ function câblerInterface() {
     toggle.addEventListener('click', () => {
       const panel = document.getElementById('panel');
       panel.classList.toggle('replie');
-      toggle.setAttribute('aria-expanded', String(!panel.classList.contains('replie')));
+      const replie = panel.classList.contains('replie');
+      document.body.classList.toggle('panel-replie', replie);
+      toggle.setAttribute('aria-expanded', String(!replie));
+      toggle.setAttribute('aria-label', replie ? 'Afficher le panneau' : 'Masquer le panneau');
+      if (replie) toggle.focus();
     });
   }
 
@@ -792,11 +833,17 @@ function câblerInterface() {
 
   for (const tab of document.querySelectorAll('.tab')) {
     tab.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      state.onglet = tab.dataset.tab;
+      document.querySelectorAll('.tab').forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
       tab.classList.add('active');
-      document.getElementById('liste-travaux').classList.toggle('hidden', tab.dataset.tab !== 'travaux');
-      document.getElementById('liste-evenements').classList.toggle('hidden', tab.dataset.tab !== 'evenements');
-      document.getElementById('liste-calendrier').classList.toggle('hidden', tab.dataset.tab !== 'calendrier');
+      tab.setAttribute('aria-selected', 'true');
+      document.getElementById('liste-travaux').classList.toggle('hidden', state.onglet !== 'travaux');
+      document.getElementById('liste-evenements').classList.toggle('hidden', state.onglet !== 'evenements');
+      document.getElementById('liste-calendrier').classList.toggle('hidden', state.onglet !== 'calendrier');
+      if (state.onglet === 'calendrier') remplirCalendrier();
     });
   }
 }

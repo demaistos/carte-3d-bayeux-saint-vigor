@@ -8,75 +8,90 @@
   <meta name="theme-color" content="#1a3d7c" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="modulepreload" href="vendor/maplibre/maplibre-gl.mjs" fetchpriority="high" />
+  <link rel="modulepreload" href="js/lib/commun.js" />
   <link href="vendor/maplibre/maplibre-gl.css" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=8" />
+  <link rel="stylesheet" href="css/style.css?v=10" />
 </head>
 <body>
   <div id="map" role="application" aria-label="Carte interactive 3D de Bayeux et Saint-Vigor-le-Grand"></div>
 
-  <button id="panel-toggle" aria-label="Afficher ou masquer le panneau" aria-expanded="true">☰</button>
+  <button id="panel-toggle" aria-label="Masquer le panneau" aria-expanded="true" aria-controls="panel">☰</button>
+
+  <div class="date-bar">
+    <p class="date-affichage" id="date-affichage" aria-live="polite">📅 Date affichée : …</p>
+    <button id="btn-aujourdhui" title="Revenir à la date du jour sélectionnée">Aujourd’hui</button>
+  </div>
 
   <aside id="panel" aria-label="Panneau de contrôle">
-    <header>
-      <h1>Bayeux · Saint-Vigor-le-Grand</h1>
-      <p class="subtitle">Carte 3D — travaux &amp; événements en temps réel</p>
-      <p class="maj">Dernière mise à jour : <span id="maj" aria-live="polite">—</span></p>
-      <p class="date-affichage" id="date-affichage" aria-live="polite">📅 Date affichée : …</p>
+    <header class="panel-header">
+      <div class="brand">
+        <h1>Bayeux · Saint-Vigor-le-Grand</h1>
+        <p class="subtitle">Travaux &amp; événements · temps réel</p>
+        <p class="maj"><span class="live-dot" aria-hidden="true"></span> Maj <span id="maj" aria-live="polite">—</span></p>
+      </div>
+      <button id="refresh" class="icon-button" aria-label="Rafraîchir les données" title="Rafraîchir les données">↻</button>
     </header>
 
     <p id="bandeau-erreur" class="bandeau-erreur hidden" role="alert"></p>
 
-    <input id="recherche" type="search" aria-label="Rechercher une rue, une place, un événement"
-           placeholder="🔍 Rechercher une rue, une place, un événement…" />
-
-    <div class="controls">
-      <label><input type="checkbox" id="toggle-travaux" checked /> <span class="dot travaux"></span> Travaux / rues fermées</label>
-      <label><input type="checkbox" id="toggle-evenements" checked /> <span class="dot events"></span> Événements culturels</label>
-      <label><input type="checkbox" id="toggle-3d" checked /> Bâtiments 3D</label>
-      <label><input type="checkbox" id="toggle-satellite" /> 🛰️ Satellite</label>
-      <label><input type="checkbox" id="toggle-sombre" /> 🌙 Mode sombre</label>
-      <label><input type="checkbox" id="toggle-notif" /> 🔔 Notifier les nouveautés</label>
-      <p class="legende-circulation">🚗 Accessibilité des voies en travaux :
-        <span class="chip" style="background:#d32f2f"></span> fermée (2 sens) ·
-        <span class="chip" style="background:#ef6c00"></span> sens unique ·
-        <span class="chip" style="background:#f9a825"></span> circulation partielle ·
-        <span class="chip" style="background:#9e9e9e"></span> info
-      </p>
-      <div class="btns">
-        <button id="refresh" aria-label="Rafraîchir les données">🔄 Rafraîchir</button>
-        <button id="btn-aujourdhui" title="Revenir à la date du jour sélectionnée">📅 Aujourd'hui</button>
-        <button id="tout-afficher" title="Tout afficher (ignore la date et la recherche)">Tout afficher</button>
-      </div>
-      <div class="btns exports" role="group" aria-label="Exporter les éléments affichés">
-        <button id="export-geojson" title="Exporter les éléments affichés en GeoJSON">📤 GeoJSON</button>
-        <button id="export-csv" title="Exporter en CSV (Excel)">📊 CSV</button>
-        <button id="export-ics" title="Exporter en calendrier iCal (.ics)">📅 iCal</button>
-        <button id="export-png" title="Exporter une image PNG de la carte">🖼️ PNG</button>
-      </div>
+    <div class="search-row">
+      <input id="recherche" type="search" aria-label="Rechercher une rue, une place, un événement"
+             placeholder="Rechercher une rue, un lieu…" />
+      <button id="tout-afficher" title="Tout afficher (ignore la date et la recherche)">Tout</button>
     </div>
 
-    <nav class="tabs" aria-label="Onglets">
-      <button class="tab active" data-tab="travaux">🚧 Travaux (<span id="count-travaux">0</span>)</button>
-      <button class="tab" data-tab="evenements">🎭 Événements (<span id="count-evenements">0</span>)</button>
-      <button class="tab" data-tab="calendrier">📅 Calendrier</button>
+    <div class="controls quick-layers" aria-label="Couches rapides">
+      <label class="toggle-pill" title="Afficher les travaux et rues fermées"><input type="checkbox" id="toggle-travaux" checked /><span class="dot travaux"></span><span>Travaux</span></label>
+      <label class="toggle-pill" title="Afficher les événements culturels"><input type="checkbox" id="toggle-evenements" checked /><span class="dot events"></span><span>Événements</span></label>
+      <label class="toggle-pill" title="Afficher les bâtiments 3D"><input type="checkbox" id="toggle-3d" checked /><span>3D</span></label>
+      <label class="toggle-pill" title="Afficher l’imagerie satellite"><input type="checkbox" id="toggle-satellite" /><span>Satellite</span></label>
+      <label class="toggle-pill" title="Activer le mode sombre"><input type="checkbox" id="toggle-sombre" /><span>Sombre</span></label>
+    </div>
+
+    <details id="options" class="options">
+      <summary><span>Réglages &amp; exports</span><span class="summary-hint" aria-hidden="true"></span></summary>
+      <div class="options-content">
+        <label class="option-line"><input type="checkbox" id="toggle-notif" /> Notifier les nouveautés</label>
+        <p class="legende-circulation">Accessibilité des voies :
+          <span class="chip" style="background:#d32f2f"></span> fermée ·
+          <span class="chip" style="background:#ef6c00"></span> sens unique ·
+          <span class="chip" style="background:#f9a825"></span> partielle ·
+          <span class="chip" style="background:#9e9e9e"></span> info
+        </p>
+        <div class="btns exports" role="group" aria-label="Exporter les éléments affichés">
+          <button id="export-geojson" title="Exporter les éléments affichés en GeoJSON">GeoJSON</button>
+          <button id="export-csv" title="Exporter en CSV (Excel)">CSV</button>
+          <button id="export-ics" title="Exporter en calendrier iCal (.ics)">iCal</button>
+          <button id="export-png" title="Exporter une image PNG de la carte">PNG</button>
+        </div>
+      </div>
+    </details>
+
+    <nav class="tabs" role="tablist" aria-label="Contenu du panneau">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="travaux">Travaux (<span id="count-travaux">0</span>)</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="evenements">Événements (<span id="count-evenements">0</span>)</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="calendrier">Calendrier</button>
     </nav>
 
     <p id="filtre-actif" class="filtre-actif hidden" aria-live="polite"></p>
 
-    <ul id="liste-travaux" class="liste"></ul>
-    <ul id="liste-evenements" class="liste hidden"></ul>
-    <div id="liste-calendrier" class="hidden">
-      <div class="cal-head">
-        <button id="cal-prec" aria-label="Mois précédent">‹</button>
-        <strong id="cal-titre"></strong>
-        <button id="cal-suiv" aria-label="Mois suivant">›</button>
+    <div class="panel-content">
+      <ul id="liste-travaux" class="liste" role="tabpanel"></ul>
+      <ul id="liste-evenements" class="liste hidden" role="tabpanel"></ul>
+      <div id="liste-calendrier" class="hidden" role="tabpanel">
+        <div class="cal-head">
+          <button id="cal-prec" aria-label="Mois précédent">‹</button>
+          <strong id="cal-titre"></strong>
+          <button id="cal-suiv" aria-label="Mois suivant">›</button>
+        </div>
+        <div class="cal-jours" aria-hidden="true">
+          <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+        </div>
+        <div id="cal-grille" class="cal-grille"></div>
+        <p class="cal-legende"><span class="dot travaux"></span> travaux · <span class="dot events"></span> événements</p>
+        <ul id="cal-items" class="liste"></ul>
       </div>
-      <div class="cal-jours" aria-hidden="true">
-        <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
-      </div>
-      <div id="cal-grille" class="cal-grille"></div>
-      <p class="cal-legende"><span class="dot travaux"></span> travaux · <span class="dot events"></span> événements</p>
-      <ul id="cal-items" class="liste"></ul>
     </div>
   </aside>
 
@@ -90,6 +105,6 @@
 
   <script type="module" src="js/maplibre-loader.js"></script>
   <script src="js/style-clair.js?v=8"></script>
-  <script type="module" src="js/app.js?v=47"></script>
+  <script type="module" src="js/app.js?v=49"></script>
 </body>
 </html>

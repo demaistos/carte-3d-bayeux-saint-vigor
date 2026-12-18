@@ -63,11 +63,17 @@ recalculée à chaque cycle (pas de bug après minuit).
 - **🌙 Mode sombre** (UI sombre + filtre CSS sur le canvas vectoriel, préservé en
   mode satellite) et **🛰️ mode satellite** (imagerie Esri + bâtiments 3D).
 - **Fiche détaillée** (modale ⓘ) : description, voies, étendue, réf. d'arrêté.
-- **PWA** : manifest + service worker (coquille en cache, données en réseau
-  d'abord avec repli hors-ligne) → installable et consultable hors-ligne.
+- **PWA** : manifest + service worker v3 (statique revalidé en arrière-plan,
+  données en réseau d'abord avec repli hors-ligne, vraies réponses ETag/304
+  préservées) → installable et consultable hors-ligne.
 - **Accessibilité** : libellés ARIA, navigation clavier (listes, calendrier,
   modale, Échap), focus visible, `aria-live` sur les mises à jour.
-- **Responsive mobile** : panneau en bottom-sheet repliable (bouton ☰).
+- **Menu intégré v2** : panneau repliable sur desktop et mobile, couches
+  rapides, options/exports dans une section dépliante et date flottante toujours
+  visible. Sur mobile, le panneau devient une bottom-sheet.
+- **Rendu adaptatif** : ratio de pixels plafonné, 3D et labels secondaires
+  allégés pendant les gestes puis restaurés, export PNG à la demande, recherche
+  temporisée et calendrier construit seulement lorsqu'il est visible.
 - **Monuments 3D détaillés** : cathédrale Notre-Dame reconstruite partie par partie
   depuis OSM (nef 22 m, tours 60 m, flèche 76,5 m), extrusion générique masquée
   dessous. LOD : fondu des extrusions entre z14 et z15.
@@ -87,6 +93,7 @@ vendor/maplibre/        MapLibre GL JS 6.22 local (.mjs + worker + css)
 data/travaux.geojson    travaux (36 features, sources officielles)
 data/evenements.geojson événements (exporté automatiquement, voir ci-dessous)
 data/monuments.geojson  cathédrale 3D + polygone « masque »
+data/communes.geojson   limites communales locales (14 Ko, sans appel au démarrage)
 data/osm-voies.geojson  cache local des routes OSM pour les audits hors ligne
 data/archive/           archives datées (node scripts/archive-data.mjs)
 server.js               serveur statique local avec ETag
@@ -101,6 +108,8 @@ tests/smoke-app.mjs     test de fumée : le vrai app.js exécuté dans Node
                         (stubs DOM/MapLibre) — pipeline données → rendu
 tests/e2e-playwright.mjs  E2E réel Chrome headless (interactions, exports,
                         mobile, site public) — captures dans verification/
+tests/perf-map.mjs      mesures chargement/ressources/fluidité avant-après
+tests/sw-cache.mjs      vérifie le service worker, les contours locaux et les 304
 package.json            type module + scripts npm (start, test, test:e2e…)
 .github/workflows/      CI validation + export hebdo des événements
 ```
@@ -112,6 +121,8 @@ npm test               # 18 tests unitaires + test de fumée (stubs) + validatio
 npm run test:e2e       # vérification E2E réelle avec Playwright (Chrome headless WebGL)
 npm run validate       # validation des GeoJSON seule
 node tests/shot-saint-jean.mjs  # tracé OSM rouge + extrémités, captures Playwright
+node tests/perf-map.mjs --label=mesure  # chargement, ressources et fluidité
+node tests/sw-cache.mjs          # cache PWA, contours locaux et vrais 304
 ```
 
 - **`tests/commun.test.mjs`** : 18 tests unitaires de la logique pure.
@@ -119,8 +130,8 @@ node tests/shot-saint-jean.mjs  # tracé OSM rouge + extrémités, captures Play
 - **`tests/e2e-playwright.mjs`** : vrai navigateur Chrome (headless, WebGL) —
   chargement des données, canvas, focus/flyTo, modale (ouverture + Échap),
   recherche, calendrier, toggles satellite/sombre/3D, **téléchargements réels**
-  CSV/iCal/GeoJSON, restauration d'URL au chargement **et hashchange à chaud**,
-  viewport mobile (bottom-sheet), puis répétition du chargement sur le **site
+  CSV/iCal/GeoJSON/PNG, menu repliable desktop, restauration d'URL au chargement
+  **et hashchange à chaud**, viewport mobile (bottom-sheet), puis répétition sur le **site
   public GitHub Pages** (dont enregistrement du service worker). Capture des
   `pageerror`, erreurs console et requêtes échouées ; captures d'écran dans
   `verification/` (gitignoré) + `verification/rapport.md`. Nécessite Chrome
@@ -132,6 +143,32 @@ node tests/shot-saint-jean.mjs  # tracé OSM rouge + extrémités, captures Play
   en rouge sur les géométries OSM, sans ancien segment approximatif, et que ses
   deux extrémités sont présentes à moins de 2 m près. Quatre captures dans
   `verification/` (vue d'ensemble, détail et deux extrémités).
+- **`tests/perf-map.mjs`** : mesure le temps avant données/idle, les ressources,
+  le tas JS, les tâches longues et les frames pendant une animation. Écrit
+  `verification/perf-<label>.json` ; les seuils dépendent du matériel.
+- **`tests/sw-cache.mjs`** : vérifie dans Chrome que le service worker contrôle
+  la page, que `bayeux-v3` est actif, qu'une requête conditionnelle reçoit un
+  vrai 304 sans corps et qu'aucun appel à geo.api.gouv.fr n'est fait.
+
+### Performances mesurées
+
+Comparaison avec le même scénario `tests/perf-map.mjs`, en Chromium headless
+avec rendu logiciel SwiftShader, viewport 1440×900 et DPR 1 :
+
+| Indicateur | Avant | Après |
+|---|---:|---:|
+| Données prêtes | 4,37 s | **1,56 s** |
+| Carte idle | 6,89 s | **2,24 s** |
+| Fluidité pendant l'animation | 11,9 fps | **18,8 fps** |
+| Tâches longues initiales | 7 | **5** |
+
+Ces chiffres mesurent ce poste de test logiciel, pas une garantie sur tout
+matériel. Les optimisations principales sont : données affichées avant le décor
+non critique, contours communaux locaux, buffer WebGL non conservé, couches
+coûteuses allégées pendant les gestes, ETag/304 préservés par le service worker,
+et DOM du calendrier/recherche allégé. Les mesures sont dans
+`verification/perf-baseline.json` et `verification/perf-final.json` (dossier
+gitignoré).
 
 ### Cache OSM local pour les audits
 
@@ -153,9 +190,10 @@ pour rafraîchir la base, remplacer manuellement cet extrait puis lancer
 `npm run cache:osm`.
 
 Ce cache supprime les appels externes des **audits et recherches de géométries**.
-L'affichage de la carte utilise encore OpenFreeMap (tuiles, glyphes, sprites),
-Esri en mode satellite et geo.api.gouv.fr pour les limites communales : la carte
-n'est donc pas encore entièrement hors ligne.
+L'affichage de la carte utilise encore OpenFreeMap (tuiles, glyphes, sprites)
+et Esri en mode satellite : la carte n'est donc pas encore entièrement hors
+ligne. Les limites communales sont en revanche locales dans
+`data/communes.geojson`.
 
 La **CI GitHub Actions** joue tests unitaires + smoke + validation à chaque push
 (`.github/workflows/validation.yml`).
@@ -184,7 +222,8 @@ Planifié **chaque lundi 6h UTC** par `.github/workflows/export-evenements.yml`
 - **Géolocalisation** : OpenStreetMap, avec copie locale dans
   `data/osm-voies.geojson` pour vérifier les noms et tracés sans appel externe
   (© OpenStreetMap contributors, ODbL 1.0).
-- **Limites communales** : API geo.api.gouv.fr (codes INSEE 14047 et 14663).
+- **Limites communales** : copie locale `data/communes.geojson` issue de
+  geo.api.gouv.fr (codes INSEE 14047 et 14663), sans appel externe au démarrage.
 
 ## Technique
 

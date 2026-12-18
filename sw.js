@@ -1,11 +1,11 @@
-/* Service worker — Carte 3D Bayeux.
- * - Coquille (HTML/CSS/JS/vendors) : cache d'abord, réseau en secours.
- * - Données (data/*.geojson) : réseau d'abord (temps réel), repli cache hors-ligne.
- * - Tuiles/ CDN externes : réseau direct (jamais cachés ici).
- * NB : le fetch des données est fait par URL (sans en-têtes conditionnels) pour
- * éviter les réponses 304 inexploitables via respondWith ; l'ETag côté page
- * reste actif quand le SW ne contrôle pas la page. */
-const CACHE = 'bayeux-v2';
+/* Service worker — Carte 3D Bayeux v3.
+ * - HTML : réseau d'abord (toujours la bonne version), repli cache hors-ligne.
+ * - Statique : cache immédiat + revalidation réseau en arrière-plan.
+ * - Données sans ETag : réseau d'abord, repli cache hors-ligne.
+ * - Données avec If-None-Match : réseau direct afin de préserver les 304 et
+ *   éviter de retélécharger les GeoJSON à chaque polling de 5 s.
+ */
+const CACHE = 'bayeux-v3';
 const COQUILLE = [
   './',
   'index.html',
@@ -20,6 +20,7 @@ const COQUILLE = [
   'data/travaux.geojson',
   'data/evenements.geojson',
   'data/monuments.geojson',
+  'data/communes.geojson',
   'manifest.webmanifest',
   'icon.svg',
 ];
@@ -38,29 +39,72 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+async function mettreEnCache(requete, reponse) {
+  if (reponse.ok) {
+    const cache = await caches.open(CACHE);
+    await cache.put(requete, reponse.clone());
+  }
+  return reponse;
+}
+
+async function fetchAvecRevalidation(requete) {
+  const reponse = await fetch(requete);
+  if (reponse.status !== 304) return mettreEnCache(requete, reponse);
+  const cache = await caches.match(requete, { ignoreSearch: true });
+  if (cache) return cache;
+  // Le cache HTTP du navigateur a une réponse, mais pas encore CacheStorage.
+  const frais = await fetch(requete.url, { cache: 'reload' });
+  return mettreEnCache(requete, frais);
+}
+
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return; // tuiles, glyphes, API externes : réseau direct
   if (e.request.method !== 'GET') return;
 
-  if (url.pathname.includes('/data/')) {
-    // Réseau d'abord ; le cache ne sert qu'en cas d'échec (hors-ligne)
-    e.respondWith(
-      fetch(url.href)
-        .then((r) => {
-          if (r.ok) {
-            const copie = r.clone();
-            caches.open(CACHE).then((c) => c.put(url.href, copie));
-          }
-          return r;
-        })
-        .catch(() => caches.match(url.href))
-    );
+  const estDonnee = url.pathname.includes('/data/');
+  if (estDonnee && e.request.headers.has('If-None-Match')) {
+    // Ne pas passer par respondWith : le navigateur doit recevoir le vrai 304.
+    // Hors-ligne, l'erreur est affichée par l'app et les dernières données restent visibles.
     return;
   }
 
-  // Statique : cache d'abord
-  e.respondWith(
-    caches.match(e.request).then((r) => r || fetch(e.request))
-  );
+  if (estDonnee) {
+    e.respondWith((async () => {
+      try {
+        return await fetchAvecRevalidation(e.request);
+      } catch (erreur) {
+        const cache = await caches.match(e.request, { ignoreSearch: true });
+        if (cache) return cache;
+        throw erreur;
+      }
+    })());
+    return;
+  }
+
+  if (e.request.mode === 'navigate') {
+    e.respondWith((async () => {
+      try {
+        return await fetchAvecRevalidation(e.request);
+      } catch (erreur) {
+        return (await caches.match(e.request, { ignoreSearch: true }))
+          || (await caches.match('index.html'))
+          || Promise.reject(erreur);
+      }
+    })());
+    return;
+  }
+
+  // Stale-while-revalidate sur l'URL exacte (les ?v= changent donc bien de cache).
+  const reseau = fetchAvecRevalidation(e.request);
+  e.waitUntil(reseau.then(() => undefined).catch(() => undefined));
+  e.respondWith((async () => {
+    const cache = await caches.match(e.request);
+    if (cache) return cache;
+    try {
+      return await reseau;
+    } catch (erreur) {
+      return (await caches.match(e.request, { ignoreSearch: true })) || Promise.reject(erreur);
+    }
+  })());
 });
