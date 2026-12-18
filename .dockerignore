@@ -1,5 +1,6 @@
 node_modules
 verification
+data/osm-raw
 .git
 *.log
 .DS_Store

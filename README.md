@@ -87,10 +87,13 @@ vendor/maplibre/        MapLibre GL JS 6.22 local (.mjs + worker + css)
 data/travaux.geojson    travaux (36 features, sources officielles)
 data/evenements.geojson événements (exporté automatiquement, voir ci-dessous)
 data/monuments.geojson  cathédrale 3D + polygone « masque »
+data/osm-voies.geojson  cache local des routes OSM pour les audits hors ligne
 data/archive/           archives datées (node scripts/archive-data.mjs)
 server.js               serveur statique local avec ETag
 sw.js, manifest.webmanifest, icon.svg   PWA
 scripts/validate-data.mjs   validation des GeoJSON (local + CI)
+scripts/build-osm-cache.mjs conversion de l'extrait OSM brut en cache GeoJSON local
+scripts/lib/osm-local.mjs   lectures/recherches OSM locales, sans réseau
 scripts/export-evenements.mjs  export auto depuis l'agenda bayeux.fr
 scripts/archive-data.mjs       archive datée des données
 tests/commun.test.mjs   18 tests unitaires (node --test)
@@ -125,6 +128,30 @@ npm run validate       # validation des GeoJSON seule
   étiquettes travaux/événements sans `text-font` réclamaient la police par
   défaut absente d'OpenFreeMap (404 glyphes → étiquettes invisibles).
 
+### Cache OSM local pour les audits
+
+`data/osm-voies.geojson` est une copie locale des routes OSM couvrant Bayeux,
+Saint-Vigor-le-Grand et leurs abords. Le nombre de routes, la base OSM et
+l'emprise sont indiqués dans ses métadonnées. Licence : ODbL 1.0,
+© OpenStreetMap contributors.
+
+```bash
+npm run audit:voies          # audit 100 % local : ni Chrome, ni réseau
+npm run analyse:saint-jean   # géométries Saint-Jean depuis le cache local
+npm run audit:voies:tuiles   # option en ligne explicite : compare aux tuiles
+npm run cache:osm            # reconstruit le GeoJSON depuis l'extrait brut local
+```
+
+L'extrait brut `data/osm-raw/highways.overpass.json` est conservé localement
+mais ignoré par Git et Docker. **Aucun script ne le télécharge automatiquement** :
+pour rafraîchir la base, remplacer manuellement cet extrait puis lancer
+`npm run cache:osm`.
+
+Ce cache supprime les appels externes des **audits et recherches de géométries**.
+L'affichage de la carte utilise encore OpenFreeMap (tuiles, glyphes, sprites),
+Esri en mode satellite et geo.api.gouv.fr pour les limites communales : la carte
+n'est donc pas encore entièrement hors ligne.
+
 La **CI GitHub Actions** joue tests unitaires + smoke + validation à chaque push
 (`.github/workflows/validation.yml`).
 
@@ -149,8 +176,9 @@ Planifié **chaque lundi 6h UTC** par `.github/workflows/export-evenements.yml`
   (place de la Liberté), éclairage cathédrale, concert Eton College, Galopades,
   Café Geek, feu d'artifice (bd d'Eindhoven), son et lumière « Cathédrale de
   Guillaume », expositions « De lin et de laine » et « Si l'abri de ta nuit… ».
-- **Géolocalisation** : OpenStreetMap / Nominatim (noms de voies vérifiés dans
-  les données OSM pour que le surlignage corresponde exactement).
+- **Géolocalisation** : OpenStreetMap, avec copie locale dans
+  `data/osm-voies.geojson` pour vérifier les noms et tracés sans appel externe
+  (© OpenStreetMap contributors, ODbL 1.0).
 - **Limites communales** : API geo.api.gouv.fr (codes INSEE 14047 et 14663).
 
 ## Technique

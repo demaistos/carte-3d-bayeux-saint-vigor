@@ -1,4 +1,5 @@
 node_modules/
 verification/
+data/osm-raw/
 *.log
 .DS_Store

@@ -10,7 +10,11 @@
     "test:e2e": "node tests/e2e-playwright.mjs",
     "validate": "node scripts/validate-data.mjs",
     "export:evenements": "node scripts/export-evenements.mjs",
-    "archive": "node scripts/archive-data.mjs"
+    "archive": "node scripts/archive-data.mjs",
+    "cache:osm": "node scripts/build-osm-cache.mjs",
+    "audit:voies": "node tests/audit-voies.mjs",
+    "audit:voies:tuiles": "node tests/audit-voies.mjs --tuiles",
+    "analyse:saint-jean": "node scripts/analyse-saint-jean.mjs"
   },
   "devDependencies": {
     "playwright": "^1.66.0"
